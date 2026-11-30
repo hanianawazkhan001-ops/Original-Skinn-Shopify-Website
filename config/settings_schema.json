@@ -10,13 +10,90 @@
   {
     "name": "Brand",
     "settings": [
-      { "type": "text", "id": "brand_name", "label": "Brand name", "default": "Original Skinn" },
-      { "type": "textarea", "id": "meta_description", "label": "Default search description", "default": "Small-batch, plant-led, vegan skincare and home fragrance from an independent Hampshire brand. Free UK delivery on every order." },
-      { "type": "header", "content": "Search engines" },
-      { "type": "paragraph", "content": "Shown to Google in the site's hidden structured data, not on the page." },
-      { "type": "text", "id": "legal_name", "label": "Company name", "default": "OriginalSkin Ltd" },
-      { "type": "text", "id": "contact_email", "label": "Contact email", "default": "original@originalskinn.com" },
-      { "type": "textarea", "id": "social_links", "label": "Social profiles", "info": "One full web address per line, e.g. https://www.instagram.com/yourpage" }
+      {
+        "type": "text",
+        "id": "brand_name",
+        "label": "Brand name",
+        "default": "Original Skinn"
+      },
+      {
+        "type": "textarea",
+        "id": "meta_description",
+        "label": "Default search description",
+        "default": "Small-batch, plant-led, vegan skincare and home fragrance from an independent Hampshire brand. Free UK delivery on every order."
+      },
+      {
+        "type": "header",
+        "content": "Search engines"
+      },
+      {
+        "type": "paragraph",
+        "content": "Shown to Google in the site's hidden structured data, not on the page."
+      },
+      {
+        "type": "text",
+        "id": "legal_name",
+        "label": "Company name",
+        "default": "OriginalSkin Ltd"
+      },
+      {
+        "type": "text",
+        "id": "contact_email",
+        "label": "Contact email",
+        "default": "original@originalskinn.com"
+      },
+      {
+        "type": "textarea",
+        "id": "social_links",
+        "label": "Social profiles",
+        "info": "One full web address per line, e.g. https://www.instagram.com/yourpage"
+      }
+    ]
+  },
+  {
+    "name": "Christmas",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Festive touches across the site: gentle snow over the home slideshow, a Christmas message and gold snowflakes in the announcement bar, a holly sprig on the logo, gift badges on product cards and a pine garland above the footer. They switch off by themselves after the last day below."
+      },
+      {
+        "type": "checkbox",
+        "id": "xmas_on",
+        "label": "Show the Christmas design",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "xmas_until",
+        "label": "Last day to show it",
+        "default": "2027-01-01",
+        "info": "Year-month-day, e.g. 2027-01-01. Next Christmas, just change the year."
+      },
+      {
+        "type": "checkbox",
+        "id": "xmas_snow",
+        "label": "Falling snow over the home slideshow",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "xmas_badges",
+        "label": "Gift badges on product cards",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "xmas_badge_sets",
+        "label": "Badge on gift sets (Bundles collection)",
+        "default": "Perfect gift"
+      },
+      {
+        "type": "text",
+        "id": "xmas_badge_stocking",
+        "label": "Badge on stocking fillers (tag: stocking filler)",
+        "default": "Stocking filler"
+      }
     ]
   }
 ]

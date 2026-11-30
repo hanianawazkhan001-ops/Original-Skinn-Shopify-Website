@@ -1,0 +1,18 @@
+{%- comment -%}
+  Prints "yes" while the Christmas design should show: switched on in Theme settings > Christmas
+  and today is on or before the "Last day" date there (shop time). Use it like:
+  {%- capture xmas -%}{% render 'christmas-on' %}{%- endcapture -%}{% if xmas == 'yes' %}…{% endif %}
+{%- endcomment -%}
+{%- liquid
+  assign xmas_show = false
+  if settings.xmas_on
+    assign xmas_until = settings.xmas_until | default: '2027-01-01' | date: '%Y%m%d' | plus: 0
+    assign xmas_today = 'now' | date: '%Y%m%d' | plus: 0
+    if xmas_until == 0 or xmas_today <= xmas_until
+      assign xmas_show = true
+    endif
+  endif
+  if xmas_show
+    echo 'yes'
+  endif
+-%}

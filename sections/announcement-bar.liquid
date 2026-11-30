@@ -2,6 +2,7 @@
   Top announcement bar — copied from the test site. A second message is optional: when it is filled in,
   the two take turns every few seconds (the free delivery one first). Hovering or tabbing to the bar pauses it.
   If the second message links to the skin quiz, it only shows while the Skin quiz page is published.
+  While the Christmas design is on (Theme settings > Christmas), the Christmas message joins the rotation first.
 {%- endcomment -%}
 {%- liquid
   assign text2 = section.settings.text2
@@ -14,8 +15,19 @@
       assign text2 = ''
     endif
   endif
+  capture xmas
+    render 'christmas-on'
+  endcapture
+  assign xmas_text = ''
+  if xmas == 'yes'
+    assign xmas_text = section.settings.christmas_text
+  endif
+  assign rotating = false
+  if text2 != blank or xmas_text != blank
+    assign rotating = true
+  endif
 -%}
-<div class="announcement{% if text2 != blank %} ann-rotating{% endif %}" data-ann>
+<div class="announcement{% if rotating %} ann-rotating{% endif %}" data-ann>
 <span aria-hidden="true" class="announcement-icon">
 <svg focusable="false" role="img" viewBox="0 0 24 24">
 <path d="M1.5 6.5h12v9h-12z"></path>
@@ -25,13 +37,16 @@
 </svg>
 </span>
 <span class="announcement-text">
-<span class="ann-msg is-active" data-ann-msg>{{ section.settings.text }}</span>
+{%- if xmas_text != blank -%}
+{%- if section.settings.christmas_link != blank -%}<a class="ann-msg ann-xmas is-active" href="{{ section.settings.christmas_link }}" data-ann-msg data-ann-noicon>{{ xmas_text }}</a>{%- else -%}<span class="ann-msg ann-xmas is-active" data-ann-msg data-ann-noicon>{{ xmas_text }}</span>{%- endif -%}
+{%- endif -%}
+<span class="ann-msg{% if xmas_text == blank %} is-active{% endif %}" data-ann-msg>{{ section.settings.text }}</span>
 {%- if text2 != blank -%}
 {%- if link2 != blank -%}<a class="ann-msg" href="{{ link2 }}" data-ann-msg data-ann-noicon>{{ text2 }}</a>{%- else -%}<span class="ann-msg" data-ann-msg data-ann-noicon>{{ text2 }}</span>{%- endif -%}
 {%- endif -%}
 </span>
 </div>
-{%- if text2 != blank -%}
+{%- if rotating -%}
 <script>
 (function(){
   var bar = document.querySelector('[data-ann]');
@@ -61,7 +76,10 @@
     { "type": "text", "id": "text", "label": "Text", "default": "Free UK Delivery on Every Order" },
     { "type": "header", "content": "Second message (optional)" },
     { "type": "text", "id": "text2", "label": "Text", "info": "Leave empty to show only the first message." },
-    { "type": "text", "id": "link2", "label": "Link", "info": "e.g. /pages/skin-quiz" }
+    { "type": "text", "id": "link2", "label": "Link", "info": "e.g. /pages/skin-quiz" },
+    { "type": "header", "content": "Christmas message", "info": "Shown first while the Christmas design is on (Theme settings > Christmas)." },
+    { "type": "text", "id": "christmas_text", "label": "Text", "default": "Christmas gifting is here · Handmade in Hampshire" },
+    { "type": "text", "id": "christmas_link", "label": "Link", "default": "/collections/bundles" }
   ]
 }
 {% endschema %}
