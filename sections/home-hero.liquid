@@ -7,8 +7,7 @@
   - Photo without a printed button: untick it and fill in "Button text". A real button is drawn on
     the photo at the position given (its centre, % from the left; its top, % from the top).
   With no slides, the single photo under "Photo" is shown, as before.
-  The slideshow moves on by itself, pauses while the mouse is over it or a button has focus, can be
-  paused with the pause button, can be swiped on phones and doesn't move for visitors who've asked
+  The slideshow moves on by itself, pauses while the mouse is over it or a button has focus, can be swiped on phones and doesn't move for visitors who've asked
   their device for reduced motion.
 {%- endcomment -%}
 {%- liquid
@@ -39,13 +38,8 @@
   .hero-dot{width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
   .hero-dot::before{content:"";width:8px;height:8px;border-radius:999px;background:rgba(37,71,56,.35);transition:width .3s ease,background-color .3s ease}
   .hero-dot[aria-current="true"]::before{width:20px;background:var(--forest)}
-  .hero-dot:focus-visible,.hero-pause:focus-visible{outline:2px solid var(--forest);outline-offset:1px;border-radius:999px}
-  .hero-pause{width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--forest);cursor:pointer}
-  .hero-pause svg{width:12px;height:12px;fill:currentColor}
-  .hero-pause .i-play{display:none}
-  .hero-pause[aria-pressed="true"] .i-play{display:block}
-  .hero-pause[aria-pressed="true"] .i-pause{display:none}
-  @media (max-width:650px){.hero-controls{gap:2px;padding:3px 6px}.hero-dot,.hero-pause{width:20px;height:20px}.hero-dot::before{width:6px;height:6px}.hero-dot[aria-current="true"]::before{width:16px}}
+  .hero-dot:focus-visible{outline:2px solid var(--forest);outline-offset:1px;border-radius:999px}
+  @media (max-width:650px){.hero-controls{gap:2px;padding:3px 6px}.hero-dot{width:20px;height:20px}.hero-dot::before{width:6px;height:6px}.hero-dot[aria-current="true"]::before{width:16px}}
   @media (prefers-reduced-motion:reduce){.hero-hotspot,.hero-slide.is-active,.hero-made-btn,.hero-dot::before{transition:none}}
 </style>
 <section class="hero">
@@ -79,7 +73,6 @@
 {%- for i in (1..slide_count) -%}
 <button type="button" class="hero-dot" data-hero-dot="{{ forloop.index0 }}" aria-label="Show slide {{ i }} of {{ slide_count }}"{% if forloop.first %} aria-current="true"{% endif %}></button>
 {%- endfor -%}
-<button type="button" class="hero-pause" data-hero-pause aria-label="Pause slideshow" aria-pressed="false"><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx=".8"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".8"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8c0 .5.5.8.9.5l6.6-4.4c.4-.3.4-.8 0-1.1L3.9 1.1c-.4-.3-.9 0-.9.5z"/></svg></button>
 </div>
 {%- endif -%}
 </div>
@@ -101,12 +94,10 @@
       root.dataset.ready = '1';
       var slides = Array.prototype.slice.call(root.querySelectorAll('.hero-slide'));
       var dots = Array.prototype.slice.call(root.querySelectorAll('[data-hero-dot]'));
-      var pauseBtn = root.querySelector('[data-hero-pause]');
       var interval = parseInt(root.dataset.interval, 10) || 300000;
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var playing = root.dataset.autoplay !== 'false' && !reduce;
       var hovered = false, focused = false, current = 0, timer = null;
-      if (pauseBtn && !playing) { pauseBtn.setAttribute('aria-pressed', 'true'); pauseBtn.setAttribute('aria-label', 'Play slideshow'); }
       function warm(i) {
         var img = slides[i] && slides[i].querySelector('img');
         if (img && img.loading === 'lazy') img.loading = 'eager';
@@ -136,12 +127,6 @@
         if (playing && !hovered && !focused && !document.hidden) timer = setTimeout(function () { go(current + 1); }, interval);
       }
       dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k); }); });
-      if (pauseBtn) pauseBtn.addEventListener('click', function () {
-        playing = !playing;
-        pauseBtn.setAttribute('aria-pressed', playing ? 'false' : 'true');
-        pauseBtn.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
-        schedule();
-      });
       root.addEventListener('mouseenter', function () { hovered = true; schedule(); });
       root.addEventListener('mouseleave', function () { hovered = false; schedule(); });
       root.addEventListener('focusin', function () { focused = true; schedule(); });
