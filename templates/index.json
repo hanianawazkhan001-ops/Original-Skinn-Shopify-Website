@@ -11,6 +11,86 @@
   "sections": {
     "hero": {
       "type": "home-hero",
+      "blocks": {
+        "slide_gifts": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/hero-thoughtful-winter-gifts.png",
+            "link": "shopify://collections/bundles",
+            "printed_button": true,
+            "link_label": "Shop gifts",
+            "hotspot_left": 7.4,
+            "hotspot_top": 59.4,
+            "hotspot_width": 18.9,
+            "hotspot_height": 6.2
+          }
+        },
+        "slide_rituals": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/hero-christmas-simple-rituals.png",
+            "link": "shopify://collections/all",
+            "printed_button": true,
+            "link_label": "Shop the collection",
+            "hotspot_left": 5.7,
+            "hotspot_top": 41.2,
+            "hotspot_width": 22.5,
+            "hotspot_height": 5.5
+          }
+        },
+        "slide_bath": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/hero-winter-moment-bath.png",
+            "link": "shopify://collections/all",
+            "printed_button": true,
+            "link_label": "Shop the collection",
+            "hotspot_left": 10.2,
+            "hotspot_top": 42.8,
+            "hotspot_width": 24.0,
+            "hotspot_height": 5.9
+          }
+        },
+        "slide_winter": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/hero-winter-ritual.png",
+            "link": "shopify://collections/all",
+            "printed_button": true,
+            "link_label": "Explore our range",
+            "hotspot_left": 15.8,
+            "hotspot_top": 35.3,
+            "hotspot_width": 20.4,
+            "hotspot_height": 5.4
+          }
+        },
+        "slide_home_fragrance": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/hero-christmas-plant-led-skincare.jpg",
+            "link": "shopify://collections/bundles",
+            "printed_button": false,
+            "button_label": "Shop gifts",
+            "button_x": 50.5,
+            "button_y": 51.2
+          }
+        },
+        "slide_nature": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/file_00000000d8b881f49a783031569bb3b2.png",
+            "link": "shopify://collections/all",
+            "printed_button": true,
+            "link_label": "Explore our range",
+            "hotspot_left": 5.6,
+            "hotspot_top": 63.8,
+            "hotspot_width": 21.9,
+            "hotspot_height": 6.2,
+            "image_alt": "Original Skinn Rose Whipped Body Butter with roses and shea butter"
+          }
+        }
+      },
+      "block_order": ["slide_gifts", "slide_rituals", "slide_bath", "slide_winter", "slide_home_fragrance", "slide_nature"],
       "settings": {
         "image": "shopify://shop_images/file_00000000d8b881f49a783031569bb3b2.png",
         "image_alt": "Original Skinn Rose Whipped Body Butter with roses and shea butter",
@@ -20,6 +100,8 @@
         "hotspot_top": 63.8,
         "hotspot_width": 21.9,
         "hotspot_height": 6.2,
+        "autoplay": true,
+        "interval": "300",
         "heading": "Plant-led, vegan skincare from a small Hampshire brand.",
         "button_label": "Shop by ritual →",
         "button_link": "#shop"
