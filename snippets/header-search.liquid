@@ -131,10 +131,78 @@
         const cur = (window.Shopify && Shopify.currency && Shopify.currency.active) || 'GBP';
         try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency: cur }).format(n); } catch (e) { return n.toFixed(2); }
       }
+      /* Our own product list, loaded once, so results can be matched on product names first. */
+      catalogue() {
+        if (!this.cataloguePromise) {
+          const root = (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
+          const page = (n) => fetch(root + 'products.json?limit=250&page=' + n).then((r) => r.json()).then((d) => d.products || []);
+          this.cataloguePromise = (async () => {
+            let all = [];
+            for (let n = 1; n <= 4; n++) {
+              const batch = await page(n);
+              all = all.concat(batch);
+              if (batch.length < 250) break;
+            }
+            return all.map((p) => {
+              const prices = (p.variants || []).map((v) => Number(v.price)).filter((x) => isFinite(x));
+              const min = prices.length ? Math.min.apply(null, prices) : 0;
+              const max = prices.length ? Math.max.apply(null, prices) : 0;
+              return {
+                title: p.title || '',
+                name: String(p.title || '').split(/ [\u2013\u2014-] /)[0],
+                url: root + 'products/' + p.handle,
+                featured_image: { url: p.images && p.images[0] ? p.images[0].src : '' },
+                price: min, price_min: min, price_max: max,
+                available: (p.variants || []).some((v) => v.available),
+                extra: [p.product_type || ''].concat(p.tags || []).join(' ')
+              };
+            });
+          })().catch(() => []);
+        }
+        return this.cataloguePromise;
+      }
+      words(s) {
+        return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+      }
+      /* a typed word matches a word that starts with it ("lav" → lavender); "candles" also matches "candle" */
+      wordHit(q, list) {
+        const stems = [q];
+        if (q.length > 3 && q.endsWith('es')) stems.push(q.slice(0, -2));
+        if (q.length > 3 && q.endsWith('s')) stems.push(q.slice(0, -1));
+        return list.some((w) => stems.some((s) => w.startsWith(s)));
+      }
+      /* Products whose title has every typed word are shown (e.g. "organic" finds only products with
+         Organic in the title); if none, the product type and tags are searched too; if still none,
+         Shopify's own search is used (it copes with typos). */
+      async localMatches(q) {
+        const qw = this.words(q).filter((w) => w !== 'and');
+        if (!qw.length) return null;
+        const items = await this.catalogue();
+        if (!items.length) return null;
+        const pick = (text) => items.filter((p) => {
+          const list = this.words(text(p));
+          return qw.every((w) => this.wordHit(w, list));
+        });
+        let hits = pick((p) => p.title);
+        if (!hits.length) hits = pick((p) => p.title + ' ' + p.extra);
+        if (!hits.length) return null;
+        const first = qw[0];
+        return hits
+          .map((p, i) => {
+            const nw = this.words(p.name);
+            return { p, i, starts: nw.includes(first) ? 0 : (nw[0] || '').startsWith(first) ? 1 : 2 };
+          })
+          .sort((a, b) => (a.p.available === b.p.available ? 0 : a.p.available ? -1 : 1) || a.starts - b.starts || a.i - b.i)
+          .map((x) => x.p)
+          .slice(0, 8);
+      }
       async lookup() {
         const q = this.input.value.trim();
         if (this.controller) this.controller.abort();
         if (!q) { this.show('suggest'); return; }
+        const local = await this.localMatches(q);
+        if (q !== this.input.value.trim()) return;
+        if (local) { this.render(q, local); return; }
         this.controller = new AbortController();
         const url = this.suggestUrl + '.json?q=' + encodeURIComponent(q) +
           '&resources[type]=product&resources[limit]=6&resources[options][unavailable_products]=last';

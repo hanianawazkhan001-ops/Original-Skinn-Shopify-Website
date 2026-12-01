@@ -6,6 +6,43 @@
 {%- liquid
   assign q = search.terms | escape
   assign products_found = search.results | where: 'object_type', 'product'
+
+  # Shopify's search also returns loosely related products (words in descriptions, similar meaning).
+  # If some product TITLES contain every word searched for, only those are shown.
+  # A word matches the start of a word in the name ("lav" → Lavender); "candles" also matches "Candle".
+  assign terms = search.terms | downcase | replace: '&', ' ' | replace: ',', ' ' | split: ' '
+  assign name_hits = ''
+  assign name_count = 0
+  for product in products_found
+    assign t = product.title | downcase | replace: '–', ' ' | replace: '-', ' ' | replace: '&', ' ' | replace: '(', ' ' | replace: ')', ' ' | replace: ',', ' ' | replace: '’', ' ' | replace: "'", ' ' | replace: '/', ' ' | prepend: ' '
+    assign ok = true
+    assign used = 0
+    for term in terms
+      assign w = term | strip
+      if w == blank or w == 'and'
+        continue
+      endif
+      assign used = used | plus: 1
+      assign stem = w
+      assign last = w | slice: -1
+      if w.size > 3 and last == 's'
+        assign cut = w.size | minus: 1
+        assign stem = w | slice: 0, cut
+      endif
+      assign key = ' ' | append: stem
+      unless t contains key
+        assign ok = false
+      endunless
+    endfor
+    if ok and used > 0
+      assign name_hits = name_hits | append: '|' | append: product.id | append: '|'
+      assign name_count = name_count | plus: 1
+    endif
+  endfor
+  assign shown_count = products_found.size
+  if name_count > 0
+    assign shown_count = name_count
+  endif
 -%}
 <section class="shop-hero">
 <div aria-hidden="true" class="shop-leaf shop-leaf-a"></div>
@@ -24,12 +61,17 @@
 <section aria-label="Search results" class="shop-shell">
 {%- if search.performed %}
 <div class="shop-controls category-controls">
-<span id="productCount">{{ products_found.size }} {% if products_found.size == 1 %}result{% else %}results{% endif %} for “{{ q }}”</span>
+<span id="productCount">{{ shown_count }} {% if shown_count == 1 %}result{% else %}results{% endif %} for “{{ q }}”</span>
 </div>
 {%- if products_found.size > 0 %}
 <div class="shop-grid" id="productGrid">
+{%- assign shown = 0 -%}
 {%- for product in products_found -%}
-{%- render 'shop-card', product: product, order: forloop.index0 -%}
+{%- assign pid = '|' | append: product.id | append: '|' -%}
+{%- if name_count == 0 or name_hits contains pid -%}
+{%- render 'shop-card', product: product, order: shown -%}
+{%- assign shown = shown | plus: 1 -%}
+{%- endif -%}
 {%- endfor -%}
 </div>
 {%- else %}
