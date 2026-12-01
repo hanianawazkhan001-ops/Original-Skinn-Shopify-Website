@@ -237,16 +237,33 @@
 .jr-addon[hidden]{display:none}
 .jr-addon input{margin:2px 0 0;width:16px;height:16px;flex:none;accent-color:var(--forest)}
 .jr-addon strong{white-space:nowrap}
+/* Phones: a tidy vertical timeline. Each step: round photo on the left (on the dotted line), then the
+   step name, the product with its price on the right, and the note underneath. A morning/evening step
+   shows both photos overlapping and one row per product: AM/PM tag, name, price. */
 @media(max-width:650px){
-  .jr-step.jr-step--pair{display:grid;grid-template-columns:64px 1fr;column-gap:14px;align-items:start;text-align:left;padding:8px 0}
-  .jr-step--pair .jr-step-label{grid-column:2;margin:4px 0 2px}
-  .jr-step--pair .jr-pair-pics{grid-column:1;grid-row:1/span 2;position:relative;width:64px;height:76px;display:block}
-  .jr-step--pair .jr-pair-pics .jr-step-pic{position:absolute;width:46px;height:46px}
+  .jr-steps::before{left:27px!important;top:26px!important;bottom:26px!important}
+  .jr-step{padding:0}
+  .jr-step + .jr-step{border-top:1px solid rgba(24,49,39,.07)}
+  .jr-step > a{grid-template-columns:56px minmax(0,1fr) auto;grid-template-rows:auto auto auto;grid-template-areas:"pic label label" "pic name price" "pic note note";column-gap:14px;row-gap:3px;align-items:center;padding:14px 0}
+  .jr-step-pic{grid-area:pic;width:56px;height:56px;align-self:center}
+  .jr-step-label{grid-area:label;margin:0;font-size:9.5px}
+  .jr-step-name{grid-area:name;margin:0;font-size:16px;line-height:1.2}
+  .jr-step-price{grid-area:price;margin:0;font-size:13px;text-align:right;white-space:nowrap}
+  .jr-step-note{grid-area:note;margin:0;font-size:11px}
+  .jr-step.jr-step--pair{flex:none;display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"pics label" "pics rows";column-gap:14px;row-gap:7px;align-items:center;text-align:left;padding:14px 0}
+  .jr-step--pair .jr-step-label{grid-area:label;margin:0}
+  .jr-step--pair .jr-pair-pics{grid-area:pics;position:relative;display:block;width:56px;height:66px;align-self:center}
+  .jr-step--pair .jr-pair-pics .jr-step-pic{position:absolute;width:42px;height:42px;border-width:2px}
   .jr-step--pair .jr-pair-pics .jr-step-pic:first-child{left:0;top:0}
-  .jr-step--pair .jr-pair-pics .jr-step-pic + .jr-step-pic{margin-left:0;left:18px;top:28px}
+  .jr-step--pair .jr-pair-pics .jr-step-pic + .jr-step-pic{margin-left:0;left:14px;top:24px}
+  .jr-step--pair .jr-pair-pics .jr-step-pic:hover{transform:none}
   .jr-step--pair .jr-pair-pics .jr-tag{display:none}
-  .jr-step--pair .jr-pair-rows{grid-column:2;margin-top:2px}
-  .jr-step--pair .jr-pair-row{justify-content:flex-start}
+  .jr-step--pair .jr-pair-rows{grid-area:rows;margin:0;gap:7px}
+  .jr-step--pair .jr-pair-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-template-rows:none;grid-template-areas:none;align-items:center;column-gap:8px;row-gap:0;justify-content:stretch;padding:0}
+  .jr-step--pair .jr-pair-row .jr-tag{text-align:center;padding:2px 0}
+  .jr-step--pair .jr-pair-name{font-size:15px;line-height:1.2}
+  .jr-step--pair .jr-pair-price{font-size:13px;text-align:right}
+  .jr-buy{margin-top:6px}
 }
 {%- endstyle -%}
 
