@@ -16,60 +16,82 @@
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/hero-thoughtful-winter-gifts.png",
+            "image_alt": "",
             "link": "shopify://collections/bundles",
             "printed_button": true,
             "link_label": "Shop gifts",
             "hotspot_left": 7.4,
             "hotspot_top": 59.4,
             "hotspot_width": 18.9,
-            "hotspot_height": 6.2
+            "hotspot_height": 6.2,
+            "button_label": "Shop now",
+            "button_x": 50,
+            "button_y": 60
           }
         },
         "slide_rituals": {
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/hero-christmas-simple-rituals.png",
+            "image_alt": "",
             "link": "shopify://collections/all",
             "printed_button": true,
             "link_label": "Shop the collection",
             "hotspot_left": 5.7,
             "hotspot_top": 41.2,
             "hotspot_width": 22.5,
-            "hotspot_height": 5.5
+            "hotspot_height": 5.5,
+            "button_label": "Shop now",
+            "button_x": 50,
+            "button_y": 60
           }
         },
         "slide_bath": {
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/hero-winter-moment-bath.png",
+            "image_alt": "",
             "link": "shopify://collections/all",
             "printed_button": true,
             "link_label": "Shop the collection",
             "hotspot_left": 10.2,
             "hotspot_top": 42.8,
-            "hotspot_width": 24.0,
-            "hotspot_height": 5.9
+            "hotspot_width": 24,
+            "hotspot_height": 5.9,
+            "button_label": "Shop now",
+            "button_x": 50,
+            "button_y": 60
           }
         },
         "slide_winter": {
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/hero-winter-ritual.png",
+            "image_alt": "",
             "link": "shopify://collections/all",
             "printed_button": true,
             "link_label": "Explore our range",
             "hotspot_left": 15.8,
             "hotspot_top": 35.3,
             "hotspot_width": 20.4,
-            "hotspot_height": 5.4
+            "hotspot_height": 5.4,
+            "button_label": "Shop now",
+            "button_x": 50,
+            "button_y": 60
           }
         },
         "slide_home_fragrance": {
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/hero-christmas-plant-led-skincare.jpg",
+            "image_alt": "",
             "link": "shopify://collections/bundles",
             "printed_button": false,
+            "link_label": "Explore our range",
+            "hotspot_left": 5.6,
+            "hotspot_top": 63.8,
+            "hotspot_width": 21.9,
+            "hotspot_height": 6.2,
             "button_label": "Shop gifts",
             "button_x": 50.5,
             "button_y": 51.2
@@ -79,6 +101,7 @@
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/file_00000000d8b881f49a783031569bb3b2.png",
+            "image_alt": "Original Skinn Rose Whipped Body Butter with roses and shea butter",
             "link": "shopify://collections/all",
             "printed_button": true,
             "link_label": "Explore our range",
@@ -86,12 +109,24 @@
             "hotspot_top": 63.8,
             "hotspot_width": 21.9,
             "hotspot_height": 6.2,
-            "image_alt": "Original Skinn Rose Whipped Body Butter with roses and shea butter"
+            "button_label": "Shop now",
+            "button_x": 50,
+            "button_y": 60
           }
         }
       },
-      "block_order": ["slide_gifts", "slide_rituals", "slide_bath", "slide_winter", "slide_home_fragrance", "slide_nature"],
+      "block_order": [
+        "slide_gifts",
+        "slide_rituals",
+        "slide_bath",
+        "slide_winter",
+        "slide_home_fragrance",
+        "slide_nature"
+      ],
       "settings": {
+        "autoplay": true,
+        "interval": "300",
+        "slider_label": "Featured",
         "image": "shopify://shop_images/file_00000000d8b881f49a783031569bb3b2.png",
         "image_alt": "Original Skinn Rose Whipped Body Butter with roses and shea butter",
         "image_link": "shopify://collections/all",
@@ -100,8 +135,6 @@
         "hotspot_top": 63.8,
         "hotspot_width": 21.9,
         "hotspot_height": 6.2,
-        "autoplay": true,
-        "interval": "300",
         "heading": "Plant-led, vegan skincare from a small Hampshire brand.",
         "button_label": "Shop by ritual →",
         "button_link": "#shop"
@@ -180,11 +213,11 @@
             "bundle_eyebrow": "AM + PM set · 6 products",
             "bundle_name": "",
             "button_label": "Add the face ritual",
+            "addon_button_label": "Add all 7 products",
             "extra_products": [],
             "extra_text": "",
             "extra_name": "",
-            "note": "Just mornings or just evenings? Choose the AM or PM set on the ritual’s page.",
-            "addon_button_label": "Add all 7 products"
+            "note": "Just mornings or just evenings? Choose the AM or PM set on the ritual’s page."
           }
         },
         "face_1": {
@@ -196,6 +229,8 @@
             "price_text": "",
             "note": "",
             "link": "",
+            "optional": false,
+            "optional_text": "",
             "tag1": "AM",
             "product2": "calendula-clay-cleansing-balm",
             "tag2": "PM",
@@ -212,7 +247,15 @@
             "name": "Facial Toner Mist",
             "price_text": "",
             "note": "Morning & night",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "face_serum": {
@@ -223,7 +266,15 @@
             "name": "Hyaluronic Acid Serum",
             "price_text": "",
             "note": "Morning & night",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "face_3": {
@@ -235,10 +286,31 @@
             "price_text": "",
             "note": "",
             "link": "",
+            "optional": false,
+            "optional_text": "",
             "tag1": "AM",
             "product2": "original-skinn-rich-moisturiser-serum-lemon-cedarwood-50ml",
             "tag2": "PM",
             "name2": "Night Moisturiser",
+            "price_text2": "",
+            "link2": ""
+          }
+        },
+        "face_hand": {
+          "type": "step",
+          "settings": {
+            "step": "Hands",
+            "product": "sea-buckthorn-aloe-hand-cream",
+            "name": "Hand Cream",
+            "price_text": "",
+            "note": "Optional extra",
+            "link": "",
+            "optional": true,
+            "optional_text": "Add the Hand Cream as an optional extra",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
             "price_text2": "",
             "link2": ""
           }
@@ -257,6 +329,7 @@
             "bundle_eyebrow": "All 5 steps",
             "bundle_name": "The Body Journey",
             "button_label": "Add all 5",
+            "addon_button_label": "",
             "extra_products": [
               "sweet-citrus-salt-scrub",
               "rose-whipped-body-butter"
@@ -274,7 +347,15 @@
             "name": "",
             "price_text": "",
             "note": "4 scents to choose from",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "body_2": {
@@ -285,7 +366,15 @@
             "name": "",
             "price_text": "",
             "note": "",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "body_3": {
@@ -296,7 +385,15 @@
             "name": "",
             "price_text": "",
             "note": "7 scents to choose from",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "body_4": {
@@ -307,7 +404,15 @@
             "name": "",
             "price_text": "",
             "note": "Hands, elbows, cuticles",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "body_5": {
@@ -318,7 +423,15 @@
             "name": "Lavender, Rose & Vetiver Roll-On",
             "price_text": "",
             "note": "Wrists, any time",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "bath": {
@@ -326,6 +439,7 @@
           "settings": {
             "label": "Bath",
             "subtitle": "Evening soak",
+            "image": "shopify://shop_images/3_2c8a7941-7d28-40e4-92de-3619e16f59d7.png",
             "fallback": "photo-bath.jpg",
             "image_alt": "Salt scrub and bath soak with grapefruit and lavender",
             "title": "The bath journey",
@@ -335,6 +449,7 @@
             "bundle_eyebrow": "Steps 2–4, in your scents",
             "bundle_name": "",
             "button_label": "Choose your scents",
+            "addon_button_label": "",
             "extra_products": [
               "amber-velvet-soy-wax-candle"
             ],
@@ -351,7 +466,15 @@
             "name": "Amber Velvet Soy Wax Candle",
             "price_text": "",
             "note": "",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "bath_2": {
@@ -362,7 +485,15 @@
             "name": "",
             "price_text": "",
             "note": "4 scents to choose from",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "bath_3": {
@@ -373,7 +504,15 @@
             "name": "",
             "price_text": "",
             "note": "3 scents to choose from",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "bath_4": {
@@ -384,7 +523,15 @@
             "name": "",
             "price_text": "",
             "note": "7 scents to choose from",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "hair": {
@@ -403,6 +550,7 @@
             "bundle_eyebrow": "All 4 steps",
             "bundle_name": "The Hair Journey",
             "button_label": "Add all 4",
+            "addon_button_label": "",
             "extra_products": [
               "mandarin-geranium-shower-gel",
               "organic-herbal-hair-serum",
@@ -421,7 +569,15 @@
             "name": "",
             "price_text": "",
             "note": "Gentle enough for hair",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "hair_2": {
@@ -432,7 +588,15 @@
             "name": "",
             "price_text": "",
             "note": "A few drops",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "hair_3": {
@@ -443,7 +607,15 @@
             "name": "Skin & Beard Nourishing Balm",
             "price_text": "",
             "note": "If you have a beard",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "hair_4": {
@@ -454,7 +626,15 @@
             "name": "Ylang Ylang & Mandarin Mist",
             "price_text": "",
             "note": "Through hair or over skin",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "baby": {
@@ -471,6 +651,7 @@
             "bundle_eyebrow": "Both steps",
             "bundle_name": "Baby Essentials Bundle",
             "button_label": "Add the baby ritual",
+            "addon_button_label": "",
             "extra_products": [],
             "extra_text": "",
             "extra_name": "",
@@ -485,7 +666,15 @@
             "name": "",
             "price_text": "",
             "note": "From 3 months",
-            "link": ""
+            "link": "",
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         },
         "baby_2": {
@@ -496,20 +685,15 @@
             "name": "",
             "price_text": "",
             "note": "From 6 months",
-            "link": ""
-          }
-        },
-        "face_hand": {
-          "type": "step",
-          "settings": {
-            "step": "Hands",
-            "product": "sea-buckthorn-aloe-hand-cream",
-            "name": "Hand Cream",
-            "price_text": "",
-            "note": "Optional extra",
             "link": "",
-            "optional": true,
-            "optional_text": "Add the Hand Cream as an optional extra"
+            "optional": false,
+            "optional_text": "",
+            "tag1": "AM",
+            "product2": "",
+            "tag2": "PM",
+            "name2": "",
+            "price_text2": "",
+            "link2": ""
           }
         }
       },
