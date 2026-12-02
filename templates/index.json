@@ -444,17 +444,18 @@
             "image_alt": "Salt scrub and bath soak with grapefruit and lavender",
             "title": "The bath journey",
             "colour": "sage",
-            "bundle": "spa-ritual-set",
-            "bundle_choose": true,
-            "bundle_eyebrow": "Steps 2–4, in your scents",
-            "bundle_name": "",
-            "button_label": "Choose your scents",
+            "bundle": "",
+            "bundle_choose": false,
+            "bundle_eyebrow": "All 4 steps · pick your scents",
+            "bundle_name": "The Bath Ritual",
+            "button_label": "Add all 4",
             "addon_button_label": "",
             "extra_products": [
-              "amber-velvet-soy-wax-candle"
+              "lavender-salt-scrub",
+              "lavender-bliss-bath-salt"
             ],
-            "extra_text": "Add the candle",
-            "extra_name": "Amber Velvet candle",
+            "extra_text": "Smaller set: just the scrub & soak",
+            "extra_name": "Scrub & Soak",
             "note": ""
           }
         },
@@ -463,7 +464,7 @@
           "settings": {
             "step": "Set the mood",
             "product": "amber-velvet-soy-wax-candle",
-            "name": "Amber Velvet Soy Wax Candle",
+            "name": "",
             "price_text": "",
             "note": "",
             "link": "",
@@ -474,7 +475,14 @@
             "tag2": "PM",
             "name2": "",
             "price_text2": "",
-            "link2": ""
+            "link2": "",
+            "choices": [
+              "lemongrass-violet-soy-wax-candle",
+              "tuberose-sandalwood-soy-wax-candle",
+              "spiced-citrus-wood-soy-wax-candle"
+            ],
+            "choice_label": "Scent",
+            "choice_trim": "Soy Wax Candle"
           }
         },
         "bath_2": {
@@ -484,7 +492,7 @@
             "product": "lavender-salt-scrub",
             "name": "",
             "price_text": "",
-            "note": "4 scents to choose from",
+            "note": "",
             "link": "",
             "optional": false,
             "optional_text": "",
@@ -493,7 +501,14 @@
             "tag2": "PM",
             "name2": "",
             "price_text2": "",
-            "link2": ""
+            "link2": "",
+            "choices": [
+              "vanilla-bliss-salt-scrub",
+              "rose-petal-salt-scrub",
+              "sweet-citrus-salt-scrub"
+            ],
+            "choice_label": "Scent",
+            "choice_trim": "Salt Scrub"
           }
         },
         "bath_3": {
@@ -503,7 +518,7 @@
             "product": "lavender-bliss-bath-salt",
             "name": "",
             "price_text": "",
-            "note": "3 scents to choose from",
+            "note": "",
             "link": "",
             "optional": false,
             "optional_text": "",
@@ -512,7 +527,13 @@
             "tag2": "PM",
             "name2": "",
             "price_text2": "",
-            "link2": ""
+            "link2": "",
+            "choices": [
+              "rose-petal-bath-salt",
+              "ginger-lemon-orange-bath-soak"
+            ],
+            "choice_label": "Scent",
+            "choice_trim": "Bath Soak"
           }
         },
         "bath_4": {
@@ -522,7 +543,7 @@
             "product": "lavender-fragranced-whipped-body-butter",
             "name": "",
             "price_text": "",
-            "note": "7 scents to choose from",
+            "note": "50ml",
             "link": "",
             "optional": false,
             "optional_text": "",
@@ -531,7 +552,17 @@
             "tag2": "PM",
             "name2": "",
             "price_text2": "",
-            "link2": ""
+            "link2": "",
+            "choices": [
+              "rose-whipped-body-butter",
+              "sweet-orange-body-butter",
+              "original-shea-body-butter",
+              "cinnamon-vanilla-whipped-body-butter",
+              "cherry-fragranced-whipped-body-butter",
+              "candy-cane-whipped-body-butter-winter-rituals-collection"
+            ],
+            "choice_label": "Scent",
+            "choice_trim": "Whipped Body Butter"
           }
         },
         "hair": {

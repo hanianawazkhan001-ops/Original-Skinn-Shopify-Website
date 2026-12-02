@@ -9,6 +9,8 @@
     - Step: pick the product. Its name, price, photo and link come from the product unless you fill in the overrides.
     - Bundle: pick a bundle product to sell the journey as one item. With none picked, the button adds every step's product.
       Tick "Customer chooses inside the bundle" for bundles like the Ultimate Spa Ritual Set, so the button opens its page.
+    - Scents: in a step, pick "Other scents to choose from" (same price as the step's product) and the customer
+      gets a small Scent menu under that step. Their pick is what the journey's buttons add.
     - Extra: an optional smaller button (e.g. "Mornings only? Face Ritual"). Its price is worked out from the products picked.
 {%- endcomment -%}
 {%- liquid
@@ -145,6 +147,51 @@
           <span class="jr-step-price">{% if s.settings.price_text != blank %}{{ s.settings.price_text }}{% else %}{{ sp.selected_or_first_available_variant.price | money_without_trailing_zeros }}{% endif %}</span>
           {%- if s.settings.note != blank -%}<span class="jr-step-note">{{ s.settings.note }}</span>{%- endif -%}
         </a>
+        {%- if s.settings.choices != blank and s.settings.choices.size > 0 -%}
+        {%- liquid
+          assign trims = s.settings.choice_trim | split: ','
+          assign cur_v = sp.selected_or_first_available_variant
+        -%}
+        <label class="jr-scent">
+          <span class="jr-scent-label">{{ s.settings.choice_label | default: 'Scent' }}</span>
+          <select data-jr-scent data-current="{{ cur_v.id }}" aria-label="{{ s.settings.step | escape }}: {{ s.settings.choice_label | default: 'Scent' | escape }}">
+          {%- assign seen = ',' | append: sp.handle | append: ',' -%}
+          {%- assign n_choices = s.settings.choices.size -%}
+          {%- for i in (0..n_choices) -%}
+            {%- if i == 0 -%}
+              {%- assign cp = sp -%}
+            {%- else -%}
+              {%- assign ci = i | minus: 1 -%}
+              {%- assign cp = s.settings.choices[ci] -%}
+              {%- if cp == blank -%}{%- continue -%}{%- endif -%}
+              {%- assign key = ',' | append: cp.handle | append: ',' -%}
+              {%- if seen contains key -%}{%- continue -%}{%- endif -%}
+              {%- assign seen = seen | append: cp.handle | append: ',' -%}
+            {%- endif -%}
+            {%- liquid
+              assign cv = cp.selected_or_first_available_variant
+              capture c_name
+                render 'product-name', product: cp, part: 'short'
+              endcapture
+              assign c_name = c_name | strip
+              assign c_opt = c_name
+              for tr in trims
+                assign tr_s = tr | strip
+                if tr_s != blank
+                  assign c_opt = c_opt | remove: tr_s
+                endif
+              endfor
+              assign c_opt = c_opt | strip
+              if c_opt == blank
+                assign c_opt = c_name
+              endif
+              assign c_img = cp.featured_image | image_url: width: 220
+            -%}
+            <option value="{{ cv.id }}" data-name="{{ c_name | escape }}" data-url="{{ cp.url }}" data-img="{{ c_img }}"{% if i == 0 %} selected{% endif %}{% unless cv.available %} disabled{% endunless %}>{{ c_opt }}{% unless cv.available %} (sold out){% endunless %}</option>
+          {%- endfor -%}
+          </select>
+        </label>
+        {%- endif -%}
       </li>
     {%- endfor -%}
     </ol>
@@ -237,6 +284,13 @@
 .jr-addon[hidden]{display:none}
 .jr-addon input{margin:2px 0 0;width:16px;height:16px;flex:none;accent-color:var(--forest)}
 .jr-addon strong{white-space:nowrap}
+/* scent menu under a step (e.g. Bath: pick the scrub, soak and butter scents) */
+.jr-scent{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4f5c55}
+.jr-scent select{max-width:120px;min-width:0;padding:5px 24px 5px 10px;border:1px solid rgba(24,49,39,.22);border-radius:999px;background:#fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23183127' stroke-width='1.4'/%3E%3C/svg%3E") right 9px center/9px 6px no-repeat;-webkit-appearance:none;appearance:none;font:inherit;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer;text-overflow:ellipsis}
+.jr-scent-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.jr-scent select{max-width:100%}
+.jr-scent select:hover{border-color:var(--forest)}
+.jr-scent select:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
 /* Phones: a tidy vertical timeline. Each step: round photo on the left (on the dotted line), then the
    step name, the product with its price on the right, and the note underneath. A morning/evening step
    shows both photos overlapping and one row per product: AM/PM tag, name, price. */
@@ -264,6 +318,9 @@
   .jr-step--pair .jr-pair-name{font-size:15px;line-height:1.2}
   .jr-step--pair .jr-pair-price{font-size:13px;text-align:right}
   .jr-buy{margin-top:6px}
+  .jr-step > a + .jr-scent{justify-content:flex-start;margin:-6px 0 14px 70px}
+  .jr-scent-label{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .jr-scent select{max-width:none;flex:0 1 auto;font-size:13px;padding:7px 28px 7px 12px}
 }
 {%- endstyle -%}
 
@@ -300,13 +357,33 @@
     sec.querySelectorAll('[data-jr-addon]').forEach(function(box){
       var buy = box.closest('.jr-buy'), btn = buy && buy.querySelector('.jr-buy-btn'), price = buy && buy.querySelector('[data-jr-price]');
       if(!btn || !btn.dataset.variants) return;
-      var base = {v: btn.dataset.variants, p: price ? price.innerHTML : '', l: btn.textContent, n: btn.dataset.product};
+      var base = {p: price ? price.innerHTML : '', l: btn.textContent, n: btn.dataset.product};
       box.addEventListener('change', function(){
-        var on = box.checked;
-        btn.dataset.variants = on ? base.v.replace(/,+$/, '') + ',' + box.dataset.variant : base.v;
+        var on = box.checked, id = box.dataset.variant;
+        var list = btn.dataset.variants.split(',').filter(function(v){ return v && v !== id; });
+        if(on) list.push(id);
+        btn.dataset.variants = list.join(',');
         if(price) price.innerHTML = on ? box.dataset.priceOn : base.p;
         btn.textContent = on ? box.dataset.labelOn : base.l;
         btn.dataset.product = on ? base.n + ' + ' + box.dataset.name : base.n;
+      });
+    });
+    // scent menus: swap the step's product in every "add" button of that journey
+    sec.querySelectorAll('[data-jr-scent]').forEach(function(sel){
+      sel.addEventListener('change', function(){
+        var from = sel.dataset.current, opt = sel.options[sel.selectedIndex], to = opt && opt.value;
+        if(!to || to === from) return;
+        var panel = sel.closest('[data-jr-panel]'), step = sel.closest('.jr-step');
+        if(panel) panel.querySelectorAll('.concern-add').forEach(function(b){
+          if(!b.dataset.variants) return;
+          b.dataset.variants = b.dataset.variants.split(',').map(function(v){ return v === from ? to : v; }).join(',');
+        });
+        sel.dataset.current = to;
+        if(!step) return;
+        var link = step.querySelector('a'), name = step.querySelector('.jr-step-name'), img = step.querySelector('.jr-step-pic img');
+        if(link && opt.dataset.url) link.href = opt.dataset.url;
+        if(name && opt.dataset.name) name.textContent = opt.dataset.name;
+        if(img && opt.dataset.img){ img.src = opt.dataset.img; img.removeAttribute('srcset'); }
       });
     });
     // theme editor: selecting a journey or one of its steps opens it
@@ -378,6 +455,9 @@
         { "type": "text", "id": "note", "label": "Small note", "info": "e.g. 4 scents, Morning & night" },
         { "type": "image_picker", "id": "image", "label": "Picture (optional)", "info": "Leave empty to use the product's photo." },
         { "type": "url", "id": "link", "label": "Link (optional)", "info": "Leave empty to link to the product." },
+        { "type": "product_list", "id": "choices", "label": "Other scents to choose from", "limit": 10, "info": "Optional. Same price as the product above. The customer gets a small menu under this step, and the journey's buttons add the one they pick." },
+        { "type": "text", "id": "choice_label", "label": "Menu label", "default": "Scent" },
+        { "type": "text", "id": "choice_trim", "label": "Words to leave out of the menu", "info": "Comma-separated, e.g. Salt Scrub. \"Lavender Salt Scrub\" then shows as \"Lavender\"." },
         { "type": "checkbox", "id": "optional", "label": "Optional step", "default": false, "info": "Shown with a dashed circle and not included in the journey's bundle; the buy box gets a tick box to add it." },
         { "type": "text", "id": "optional_text", "label": "Tick box text (optional step)", "info": "e.g. Add the Hand Cream for your night routine. The price is added after it." },
         { "type": "header", "content": "Second product (optional)" },
