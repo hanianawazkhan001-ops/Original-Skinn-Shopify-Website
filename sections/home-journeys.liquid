@@ -96,10 +96,21 @@
   assign bp = block.settings.bundle
   assign ex_ids = ''
   assign ex_total = 0
-  for p in block.settings.extra_products
-    assign ex_ids = ex_ids | append: p.selected_or_first_available_variant.id | append: ','
-    assign ex_total = ex_total | plus: p.selected_or_first_available_variant.price
-  endfor
+  assign eb = block.settings.extra_bundle
+  assign ex_compare = 0
+  if eb != blank
+    assign ebv = eb.selected_or_first_available_variant
+    if ebv.available
+      assign ex_ids = ebv.id | append: ','
+      assign ex_total = ebv.price
+      assign ex_compare = ebv.compare_at_price | default: 0
+    endif
+  else
+    for p in block.settings.extra_products
+      assign ex_ids = ex_ids | append: p.selected_or_first_available_variant.id | append: ','
+      assign ex_total = ex_total | plus: p.selected_or_first_available_variant.price
+    endfor
+  endif
 -%}
 <div class="jr-panel jr-panel--{{ block.settings.colour }}" id="jr-{{ block.id }}" data-jr-panel="{{ block.id }}"{% unless block.id == open_id %} hidden{% endunless %}>
   <div class="jr-panel-head">
@@ -186,8 +197,17 @@
                 assign c_opt = c_name
               endif
               assign c_img = cp.featured_image | image_url: width: 220
+              capture c_label
+                echo cp.type | default: 'Item' | downcase | capitalize | replace: 'Candles', 'Candle'
+              endcapture
+              capture c_value
+                echo c_name
+                if cp.variants.size > 1
+                  echo ' (' | append: cp.variants.first.title | downcase | remove: ' ' | replace: 'ml', ' ml' | append: ')'
+                endif
+              endcapture
             -%}
-            <option value="{{ cv.id }}" data-name="{{ c_name | escape }}" data-url="{{ cp.url }}" data-img="{{ c_img }}"{% if i == 0 %} selected{% endif %}{% unless cv.available %} disabled{% endunless %}>{{ c_opt }}{% unless cv.available %} (sold out){% endunless %}</option>
+            <option value="{{ cv.id }}" data-handle="{{ cp.handle }}" data-prop-label="{{ c_label | strip | escape }}" data-prop-value="{{ c_value | strip | escape }}" data-name="{{ c_name | escape }}" data-url="{{ cp.url }}" data-img="{{ c_img }}"{% if i == 0 %} selected{% endif %}{% unless cv.available %} disabled{% endunless %}>{{ c_opt }}{% unless cv.available %} (sold out){% endunless %}</option>
           {%- endfor -%}
           </select>
         </label>
@@ -220,7 +240,7 @@
       {%- if bp != blank and block.settings.bundle_choose -%}
         <a class="btn primary jr-buy-btn" href="{{ bp.url }}">{{ block.settings.button_label }}</a>
       {%- elsif bp != blank -%}
-        <button type="button" class="btn primary jr-buy-btn concern-add" data-product="{{ bp.title | split: ' – ' | first | escape }}" data-variants="{{ bp.selected_or_first_available_variant.id }}"{% unless bp.available %} disabled{% endunless %}>{{ block.settings.button_label }}</button>
+        <button type="button" class="btn primary jr-buy-btn concern-add" data-product="{{ bp.title | split: ' – ' | first | escape }}" data-variants="{{ bp.selected_or_first_available_variant.id }}"{% render 'bundle-props', product: bp %}{% unless bp.available %} disabled{% endunless %}>{{ block.settings.button_label }}</button>
       {%- else -%}
         <button type="button" class="btn primary jr-buy-btn concern-add" data-product="{{ block.settings.title | default: block.settings.label | escape }}" data-variants="{{ ids }}">{{ block.settings.button_label }}</button>
       {%- endif -%}
@@ -250,7 +270,7 @@
         </label>
       {%- endif -%}
       {%- if ex_ids != '' and block.settings.extra_text != blank -%}
-        <button type="button" class="jr-extra concern-add" data-product="{{ block.settings.extra_name | default: block.settings.extra_text | escape }}" data-variants="{{ ex_ids }}">{{ block.settings.extra_text }}, {{ ex_total | money_without_trailing_zeros }}</button>
+        <button type="button" class="jr-extra concern-add" data-product="{{ block.settings.extra_name | default: block.settings.extra_text | escape }}" data-variants="{{ ex_ids }}"{% if eb != blank %}{% render 'bundle-props', product: eb %}{% endif %}>{{ block.settings.extra_text }}, {% if ex_compare > ex_total %}<s>{{ ex_compare | money_without_trailing_zeros }}</s> {% endif %}{{ ex_total | money_without_trailing_zeros }}</button>
       {%- elsif block.settings.note != blank -%}
         <p class="jr-buy-note">{{ block.settings.note }}</p>
       {%- endif -%}
@@ -368,16 +388,34 @@
         btn.dataset.product = on ? base.n + ' + ' + box.dataset.name : base.n;
       });
     });
-    // scent menus: swap the step's product in every "add" button of that journey
+    // scent menus: swap the step's product in every "add" button of that journey. A button that adds
+    // a bundle (e.g. the Bath Ritual Set) keeps the bundle and updates its notes ("Salt scrub: …") instead.
+    function syncNotes(sel){
+      var opt = sel.options[sel.selectedIndex], panel = sel.closest('[data-jr-panel]');
+      if(!opt || !panel) return;
+      var label = opt.dataset.propLabel, handles = Array.prototype.map.call(sel.options, function(o){ return o.dataset.handle; });
+      panel.querySelectorAll('.concern-add[data-props]').forEach(function(b){
+        var all; try{ all = JSON.parse(b.dataset.props); }catch(err){ return; }
+        Object.keys(all).forEach(function(v){
+          var pr = all[v];
+          if(!pr || !label || !(label in pr)) return;
+          pr[label] = opt.dataset.propValue;
+          if(pr._items) pr._items = pr._items.split(',').map(function(h){ return handles.indexOf(h) > -1 ? opt.dataset.handle : h; }).join(',');
+        });
+        b.dataset.props = JSON.stringify(all);
+      });
+    }
     sec.querySelectorAll('[data-jr-scent]').forEach(function(sel){
+      syncNotes(sel);
       sel.addEventListener('change', function(){
         var from = sel.dataset.current, opt = sel.options[sel.selectedIndex], to = opt && opt.value;
         if(!to || to === from) return;
         var panel = sel.closest('[data-jr-panel]'), step = sel.closest('.jr-step');
         if(panel) panel.querySelectorAll('.concern-add').forEach(function(b){
-          if(!b.dataset.variants) return;
+          if(!b.dataset.variants || b.dataset.props) return;
           b.dataset.variants = b.dataset.variants.split(',').map(function(v){ return v === from ? to : v; }).join(',');
         });
+        syncNotes(sel);
         sel.dataset.current = to;
         if(!step) return;
         var link = step.querySelector('a'), name = step.querySelector('.jr-step-name'), img = step.querySelector('.jr-step-pic img');
@@ -439,6 +477,7 @@
         { "type": "text", "id": "addon_button_label", "label": "Button label when the optional step is ticked", "info": "e.g. Add all 7 products. Leave empty to keep the button label." },
         { "type": "header", "content": "Smaller extra button (optional)" },
         { "type": "product_list", "id": "extra_products", "label": "Products it adds", "limit": 5 },
+        { "type": "product", "id": "extra_bundle", "label": "Or: a smaller bundle product it adds", "info": "e.g. the Scrub & Soak Set. Used instead of the products above. Scents picked in the steps go in with it." },
         { "type": "text", "id": "extra_text", "label": "Button text", "info": "The price is added after it, e.g. \"Mornings only? Face Ritual, steps 1–3, £32\"." },
         { "type": "text", "id": "extra_name", "label": "Name in the 'added to bag' message" },
         { "type": "text", "id": "note", "label": "Small note (shown when there's no extra button)" }

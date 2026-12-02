@@ -444,19 +444,17 @@
             "image_alt": "Salt scrub and bath soak with grapefruit and lavender",
             "title": "The bath journey",
             "colour": "sage",
-            "bundle": "",
+            "bundle": "bath-ritual-set",
             "bundle_choose": false,
-            "bundle_eyebrow": "All 4 steps · pick your scents",
-            "bundle_name": "The Bath Ritual",
-            "button_label": "Add all 4",
+            "bundle_eyebrow": "4 products · pick your scents",
+            "bundle_name": "",
+            "button_label": "Add the Bath Ritual Set",
             "addon_button_label": "",
-            "extra_products": [
-              "lavender-salt-scrub",
-              "lavender-bliss-bath-salt"
-            ],
-            "extra_text": "Smaller set: just the scrub & soak",
-            "extra_name": "Scrub & Soak",
-            "note": ""
+            "extra_products": [],
+            "extra_text": "Smaller set: Scrub & Soak Set",
+            "extra_name": "Scrub & Soak Set",
+            "note": "",
+            "extra_bundle": "scrub-soak-set"
           }
         },
         "bath_1": {
