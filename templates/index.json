@@ -346,7 +346,7 @@
             "product": "sweet-citrus-salt-scrub",
             "name": "",
             "price_text": "",
-            "note": "4 scents to choose from",
+            "note": "",
             "link": "",
             "optional": false,
             "optional_text": "",
@@ -355,7 +355,14 @@
             "tag2": "PM",
             "name2": "",
             "price_text2": "",
-            "link2": ""
+            "link2": "",
+            "choices": [
+              "lavender-salt-scrub",
+              "vanilla-bliss-salt-scrub",
+              "rose-petal-salt-scrub"
+            ],
+            "choice_label": "Scent",
+            "choice_trim": "Salt Scrub"
           }
         },
         "body_2": {
@@ -384,7 +391,7 @@
             "product": "rose-whipped-body-butter",
             "name": "",
             "price_text": "",
-            "note": "7 scents to choose from",
+            "note": "50ml",
             "link": "",
             "optional": false,
             "optional_text": "",
@@ -393,7 +400,17 @@
             "tag2": "PM",
             "name2": "",
             "price_text2": "",
-            "link2": ""
+            "link2": "",
+            "choices": [
+              "lavender-fragranced-whipped-body-butter",
+              "sweet-orange-body-butter",
+              "original-shea-body-butter",
+              "cinnamon-vanilla-whipped-body-butter",
+              "cherry-fragranced-whipped-body-butter",
+              "candy-cane-whipped-body-butter-winter-rituals-collection"
+            ],
+            "choice_label": "Scent",
+            "choice_trim": "Whipped Body Butter"
           }
         },
         "body_4": {
@@ -412,7 +429,14 @@
             "tag2": "PM",
             "name2": "",
             "price_text2": "",
-            "link2": ""
+            "link2": "",
+            "choices": [
+              "lavender-skin-nourishing-balm",
+              "geranium-rose-skin-nourishing-balm",
+              "rosemary-skin-and-beard-nourishing-balm"
+            ],
+            "choice_label": "Scent",
+            "choice_trim": "Skin & Beard Nourishing Balm, Skin Nourishing Balm"
           }
         },
         "body_5": {
@@ -652,7 +676,7 @@
           "settings": {
             "step": "Finish",
             "product": "ylang-ylang-mandarin-essential-oil-mist-room-spray",
-            "name": "Ylang Ylang & Mandarin Mist",
+            "name": "",
             "price_text": "",
             "note": "Through hair or over skin",
             "link": "",
@@ -663,7 +687,13 @@
             "tag2": "PM",
             "name2": "",
             "price_text2": "",
-            "link2": ""
+            "link2": "",
+            "choices": [
+              "lime-ginger-essential-oil-mist",
+              "lavender-fennel-essential-oil-mist"
+            ],
+            "choice_label": "Scent",
+            "choice_trim": "Essential Oil Mist Room Spray, Essential Oil Mist"
           }
         },
         "baby": {
