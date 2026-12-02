@@ -159,55 +159,17 @@
           {%- if s.settings.note != blank -%}<span class="jr-step-note">{{ s.settings.note }}</span>{%- endif -%}
         </a>
         {%- if s.settings.choices != blank and s.settings.choices.size > 0 -%}
-        {%- liquid
-          assign trims = s.settings.choice_trim | split: ','
-          assign cur_v = sp.selected_or_first_available_variant
-        -%}
+        {%- assign cur_v = sp.selected_or_first_available_variant -%}
         <label class="jr-scent">
           <span class="jr-scent-label">{{ s.settings.choice_label | default: 'Scent' }}</span>
           <select data-jr-scent data-current="{{ cur_v.id }}" aria-label="{{ s.settings.step | escape }}: {{ s.settings.choice_label | default: 'Scent' | escape }}">
+          {%- render 'journey-scent-option', product: sp, trim: s.settings.choice_trim, selected: true -%}
           {%- assign seen = ',' | append: sp.handle | append: ',' -%}
-          {%- assign n_choices = s.settings.choices.size -%}
-          {%- for i in (0..n_choices) -%}
-            {%- if i == 0 -%}
-              {%- assign cp = sp -%}
-            {%- else -%}
-              {%- assign ci = i | minus: 1 -%}
-              {%- assign cp = s.settings.choices[ci] -%}
-              {%- if cp == blank -%}{%- continue -%}{%- endif -%}
-              {%- assign key = ',' | append: cp.handle | append: ',' -%}
-              {%- if seen contains key -%}{%- continue -%}{%- endif -%}
-              {%- assign seen = seen | append: cp.handle | append: ',' -%}
-            {%- endif -%}
-            {%- liquid
-              assign cv = cp.selected_or_first_available_variant
-              capture c_name
-                render 'product-name', product: cp, part: 'short'
-              endcapture
-              assign c_name = c_name | strip
-              assign c_opt = c_name
-              for tr in trims
-                assign tr_s = tr | strip
-                if tr_s != blank
-                  assign c_opt = c_opt | remove: tr_s
-                endif
-              endfor
-              assign c_opt = c_opt | strip
-              if c_opt == blank
-                assign c_opt = c_name
-              endif
-              assign c_img = cp.featured_image | image_url: width: 220
-              capture c_label
-                echo cp.type | default: 'Item' | downcase | capitalize | replace: 'Candles', 'Candle'
-              endcapture
-              capture c_value
-                echo c_name
-                if cp.variants.size > 1
-                  echo ' (' | append: cp.variants.first.title | downcase | remove: ' ' | replace: 'ml', ' ml' | append: ')'
-                endif
-              endcapture
-            -%}
-            <option value="{{ cv.id }}" data-handle="{{ cp.handle }}" data-prop-label="{{ c_label | strip | escape }}" data-prop-value="{{ c_value | strip | escape }}" data-name="{{ c_name | escape }}" data-url="{{ cp.url }}" data-img="{{ c_img }}"{% if i == 0 %} selected{% endif %}{% unless cv.available %} disabled{% endunless %}>{{ c_opt }}{% unless cv.available %} (sold out){% endunless %}</option>
+          {%- for cp in s.settings.choices -%}
+            {%- assign key = ',' | append: cp.handle | append: ',' -%}
+            {%- if seen contains key -%}{%- continue -%}{%- endif -%}
+            {%- assign seen = seen | append: cp.handle | append: ',' -%}
+            {%- render 'journey-scent-option', product: cp, trim: s.settings.choice_trim, selected: false -%}
           {%- endfor -%}
           </select>
         </label>
