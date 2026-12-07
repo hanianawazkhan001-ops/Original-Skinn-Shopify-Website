@@ -85,8 +85,8 @@
           "settings": {
             "collection": "face",
             "kicker": "AM Face Ritual",
-            "total_html": "<s>£47</s> £42",
-            "small": "Saves £5.",
+            "total_html": "<s>£47</s> £45",
+            "small": "Saves £2.",
             "button_label": "Add the AM set",
             "ritual_name": "AM Face Ritual",
             "add_products": [],
@@ -95,9 +95,9 @@
             "bundle_upgrade_product": "",
             "upgrade": true,
             "upgrade_other_label": "the evening steps",
-            "upgrade_text": "(Cleansing Balm & Night Moisturiser) for £28 more",
-            "upgrade_total_html": "<s>£77</s> £70",
-            "upgrade_small": "Saves £7.",
+            "upgrade_text": "(Cleansing Balm & Night Moisturiser) for £30 more",
+            "upgrade_total_html": "<s>£77</s> £75",
+            "upgrade_small": "Saves £2.",
             "upgrade_button_label": "Add the AM + PM set",
             "upgrade_ritual_name": "Day & Night Face Ritual",
             "bundle_option": "AM only"
