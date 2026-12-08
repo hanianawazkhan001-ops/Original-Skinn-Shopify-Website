@@ -2,7 +2,10 @@
   "sections": {
     "main": {
       "type": "main-gift-builder",
-      "settings": {}
+      "settings": {
+        "hero_image": "shopify://shop_images/Gift_Box_4.png",
+        "hero_alt": "Open Original Skinn gift box filled with a candle, room spray and skincare"
+      }
     }
   },
   "order": ["main"]
