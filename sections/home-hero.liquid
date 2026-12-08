@@ -70,11 +70,18 @@
 {%- else -%}
 {% render 'os-img', image: block.settings.image, alt: block.settings.image_alt, width: 2400, lazy: true %}
 {%- endif -%}
-{%- if block.settings.link != blank -%}
+{%- liquid
+  # while gift boxes are on (Theme settings > Gift box), a slide can point somewhere else, e.g. the gift bundle page
+  assign slide_link = block.settings.link
+  if settings.gift_box_on and block.settings.gift_link != blank
+    assign slide_link = block.settings.gift_link
+  endif
+-%}
+{%- if slide_link != blank -%}
 {%- if block.settings.printed_button -%}
-<a class="hero-hotspot" href="{{ block.settings.link }}" aria-label="{{ block.settings.link_label | escape }}" style="left:{{ block.settings.hotspot_left }}%;top:{{ block.settings.hotspot_top }}%;width:{{ block.settings.hotspot_width }}%;height:{{ block.settings.hotspot_height }}%"></a>
+<a class="hero-hotspot" href="{{ slide_link }}" aria-label="{{ block.settings.link_label | escape }}" style="left:{{ block.settings.hotspot_left }}%;top:{{ block.settings.hotspot_top }}%;width:{{ block.settings.hotspot_width }}%;height:{{ block.settings.hotspot_height }}%"></a>
 {%- elsif block.settings.button_label != blank -%}
-<a class="hero-made-btn" href="{{ block.settings.link }}" style="left:{{ block.settings.button_x }}%;top:{{ block.settings.button_y }}%">{{ block.settings.button_label | escape }}</a>
+<a class="hero-made-btn" href="{{ slide_link }}" style="left:{{ block.settings.button_x }}%;top:{{ block.settings.button_y }}%">{{ block.settings.button_label | escape }}</a>
 {%- endif -%}
 {%- endif -%}
 </div>
@@ -267,6 +274,7 @@
         { "type": "image_picker", "id": "image", "label": "Photo", "info": "Use photos of the same shape (16:9) so the slides line up." },
         { "type": "text", "id": "image_alt", "label": "Photo description (for screen readers)", "info": "Leave empty to use the photo's alt text from Files." },
         { "type": "url", "id": "link", "label": "Button link" },
+        { "type": "url", "id": "gift_link", "label": "Button link while gift boxes are on", "info": "Optional. Used instead of the link above while Theme settings > Gift box > Offer gift boxes is ticked, e.g. the Make your own gift bundle page." },
         { "type": "checkbox", "id": "printed_button", "label": "The button is printed on the photo", "default": true },
         { "type": "text", "id": "link_label", "label": "Printed button text (for screen readers)", "default": "Explore our range" },
         { "type": "number", "id": "hotspot_left", "label": "Printed button from the left (%)", "default": 5.6 },

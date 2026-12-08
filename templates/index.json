@@ -26,7 +26,8 @@
             "hotspot_height": 6.2,
             "button_label": "Shop now",
             "button_x": 50,
-            "button_y": 60
+            "button_y": 60,
+            "gift_link": "/pages/make-your-own-bundle"
           }
         },
         "slide_rituals": {
