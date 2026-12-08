@@ -23,7 +23,7 @@
   assign sets = collections[section.settings.sets_collection]
 -%}
 <section class="gb-hero">
-  <div class="gb-snow" aria-hidden="true"></div>
+  <canvas class="gb-snow" aria-hidden="true" data-gb-snow></canvas>
   <div class="gb-hero-in">
     <div class="gb-hero-txt">
       <span class="gb-kicker"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>{{ section.settings.kicker }}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></span>
@@ -31,7 +31,7 @@
       <p>{{ section.settings.intro }}</p>
       <div class="gb-hero-cta"{% unless on %} data-gb-only hidden{% endunless %}>
         <a class="gb-btn gb-btn--gold" href="#gbBuild">Start your bundle</a>
-        <a class="gb-hero-link" href="#gbSets">or choose a ready-made set</a>
+        <a class="gb-btn gb-btn--ghost" href="#gbSets" data-gb-jump><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 9.5h17v4h-17z"/><path d="M5 13.5v7h14v-7"/><path d="M12 9.5v11"/><path d="M12 9.5c-1.5-3.5-6-4-6-1.5 0 1.5 3 1.5 6 1.5zm0 0c1.5-3.5 6-4 6-1.5 0 1.5-3 1.5-6 1.5z"/></svg>Choose a ready-made set</a>
       </div>
     </div>
     <div class="gb-hero-pic">
@@ -50,7 +50,6 @@
         <path d="M200 96c-34-42-86-38-74-8 9 22 52 18 74 8zm0 0c34-42 86-38 74-8-9 22-52 18-74 8z" fill="#c23a44"/>
         <path d="M200 96c-10 22-24 40-38 48m38-48c10 22 24 40 38 48" stroke="#a12a33" stroke-width="8" fill="none" stroke-linecap="round"/>
         <circle cx="200" cy="96" r="11" fill="#a12a33"/>
-        <path d="M250 66l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#d8b57a"/>
       </svg>
       {%- endif -%}
     </div>
@@ -190,17 +189,18 @@
 {%- endif -%}
 
 {%- style -%}
-.gb-hero{position:relative;overflow:hidden;background:#183127;color:#f5efe3;padding:clamp(36px,5vw,72px) max(4vw,16px) clamp(52px,6vw,84px)}
-.gb-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 30'%3E%3Cpath d='M0.0 6.0 L2.0 6.7 L4.0 7.3 L6.0 7.9 L8.0 8.5 L10.0 9.1 L12.0 9.6 L14.0 10.0 L16.0 10.5 L18.0 10.9 L20.0 11.2 L22.0 11.6 L24.0 11.9 L26.0 12.1 L28.0 12.4 L30.0 12.6 L32.0 12.7 L34.0 12.8 L36.0 12.9 L38.0 13.0 L40.0 13.0 L42.0 13.0 L44.0 12.9 L46.0 12.8 L48.0 12.7 L50.0 12.6 L52.0 12.4 L54.0 12.1 L56.0 11.9 L58.0 11.6 L60.0 11.2 L62.0 10.9 L64.0 10.5 L66.0 10.0 L68.0 9.6 L70.0 9.1 L72.0 8.5 L74.0 7.9 L76.0 7.3 L78.0 6.7 L80.0 6.0' fill='none' stroke='%233b6a47' stroke-width='1.4'/%3E%3Cpath d='M2.0 6.7 l4.7 -1.4 M2.0 6.7 l2.9 3.9 M4.0 7.3 l4.6 -1.5 M4.0 7.3 l3.0 3.8 M6.0 7.9 l4.6 -1.5 M6.0 7.9 l3.0 3.8 M8.0 8.5 l4.6 -1.6 M8.0 8.5 l3.1 3.7 M10.0 9.1 l4.6 -1.7 M10.0 9.1 l3.2 3.7 M12.0 9.6 l4.5 -1.8 M12.0 9.6 l3.2 3.6 M14.0 10.0 l4.5 -1.8 M14.0 10.0 l3.3 3.6 M16.0 10.5 l4.5 -1.9 M16.0 10.5 l3.3 3.5 M18.0 10.9 l4.4 -2.0 M18.0 10.9 l3.4 3.5 M20.0 11.2 l4.4 -2.1 M20.0 11.2 l3.5 3.4 M22.0 11.6 l4.4 -2.1 M22.0 11.6 l3.5 3.4 M24.0 11.9 l4.3 -2.2 M24.0 11.9 l3.6 3.3 M26.0 12.1 l4.3 -2.3 M26.0 12.1 l3.6 3.2 M28.0 12.4 l4.2 -2.4 M28.0 12.4 l3.7 3.2 M30.0 12.6 l4.2 -2.4 M30.0 12.6 l3.7 3.1 M32.0 12.7 l4.2 -2.5 M32.0 12.7 l3.8 3.0 M34.0 12.8 l4.1 -2.6 M34.0 12.8 l3.8 3.0 M36.0 12.9 l4.1 -2.7 M36.0 12.9 l3.9 2.9 M38.0 13.0 l4.0 -2.7 M38.0 13.0 l3.9 2.8 M40.0 13.0 l4.0 -2.8 M40.0 13.0 l4.0 2.8 M42.0 13.0 l3.9 -2.9 M42.0 13.0 l4.0 2.7 M44.0 12.9 l3.9 -2.9 M44.0 12.9 l4.1 2.6 M46.0 12.8 l3.8 -3.0 M46.0 12.8 l4.1 2.5 M48.0 12.7 l3.8 -3.1 M48.0 12.7 l4.2 2.5 M50.0 12.6 l3.7 -3.1 M50.0 12.6 l4.2 2.4 M52.0 12.4 l3.7 -3.2 M52.0 12.4 l4.3 2.3 M54.0 12.1 l3.6 -3.3 M54.0 12.1 l4.3 2.3 M56.0 11.9 l3.5 -3.3 M56.0 11.9 l4.3 2.2 M58.0 11.6 l3.5 -3.4 M58.0 11.6 l4.4 2.1 M60.0 11.2 l3.4 -3.4 M60.0 11.2 l4.4 2.0 M62.0 10.9 l3.4 -3.5 M62.0 10.9 l4.4 2.0 M64.0 10.5 l3.3 -3.5 M64.0 10.5 l4.5 1.9 M66.0 10.0 l3.3 -3.6 M66.0 10.0 l4.5 1.8 M68.0 9.6 l3.2 -3.7 M68.0 9.6 l4.5 1.7 M70.0 9.1 l3.1 -3.7 M70.0 9.1 l4.6 1.7 M72.0 8.5 l3.1 -3.8 M72.0 8.5 l4.6 1.6 M74.0 7.9 l3.0 -3.8 M74.0 7.9 l4.6 1.5 M76.0 7.3 l3.0 -3.9 M76.0 7.3 l4.6 1.4 M78.0 6.7 l2.9 -3.9 M78.0 6.7 l4.7 1.4' stroke='%232f5a3c' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='40.0' cy='16.0' r='2.4' fill='%23b3313b'/%3E%3Ccircle cx='36.8' cy='16.0' r='2.4' fill='%23c23a44'/%3E%3Ccircle cx='43.2' cy='16.0' r='2.4' fill='%23a12a33'/%3E%3C/svg%3E") left bottom/96px 36px repeat-x;pointer-events:none}
-.gb-snow{position:absolute;inset:-40px 0 0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90px 80px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 150px 20px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 210px 110px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 260px 60px,#fff 50%,transparent 51%);background-size:300px 140px;animation:gbSnow 14s linear infinite}
-@keyframes gbSnow{to{background-position:0 140px}}
+.gb-hero{position:relative;overflow:hidden;background:#183127;color:#f5efe3;padding:clamp(36px,5vw,72px) max(4vw,16px) clamp(84px,8vw,108px)}
+.gb-hero::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:64px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 64'%3E%3Cpath d='M89.9 29.1l6.0 -6.6M164.4 19.4l-8.0 -2.8M165.6 20.5l-7.7 -6.8M150.7 24.0l-4.7 -6.7M180.5 15.7l4.3 -7.9M43.5 20.3l-2.7 -9.0M205.5 10.4l-6.5 -6.4M55.3 21.5l5.0 8.6M197.1 12.1l7.7 3.1M73.6 28.6l10.7 -5.2M51.2 20.8l-12.0 4.0M22.5 17.3l5.8 6.7M112.6 28.3l3.3 9.5M75.4 26.8l10.3 7.7M119.7 31.2l-10.2 -6.9M130.1 24.3l-10.1 -6.2M63.7 24.5l-8.2 -7.6M-2.7 7.3l11.5 -3.8M22.8 15.3l-5.5 -9.6M147.8 21.4l-6.9 -7.8M10.6 9.4l6.0 6.9M143.4 23.0l-6.8 9.4M8.6 9.9l4.5 7.8M-2.5 6.7l-8.6 3.8M106.6 31.9l9.2 9.0M133.3 27.6l7.0 7.7M69.8 25.6l8.1 6.6M148.9 22.2l10.9 4.2M184.8 15.2l6.4 7.3M139.3 27.9l-1.3 10.4M-2.9 9.1l6.5 -5.3M129.6 30.0l-3.8 11.0M117.2 27.9l6.3 7.2M12.6 9.9l4.4 11.8M48.2 19.6l9.7 -4.2M153.8 21.3l-4.1 9.1M47.1 23.3l-1.4 -10.8M61.1 23.1l6.7 -4.8M7.6 14.5l-7.7 -10.0M170.1 17.3l3.0 -11.8M126.5 26.1l9.3 6.6M53.6 23.0l-3.0 -8.4M157.1 20.0l5.3 6.8M17.1 14.5l5.0 -7.5M94.7 26.9l3.4 7.4M42.0 23.0l6.0 11.0M12.5 15.7l-10.5 3.6M186.9 12.3l3.4 -8.4M147.1 25.8l11.4 6.0M201.2 8.9l4.1 -6.9M101.0 26.0l6.0 -8.6M0.0 11.0l-4.2 -9.8M139.6 27.9l7.9 -8.5M172.1 18.7l3.7 -11.2M87.2 29.0l5.9 9.1M60.1 24.4l-6.3 -8.7M51.9 23.5l8.2 -7.4M-0.1 12.0l6.9 -5.2M13.8 11.2l10.8 -6.6M51.1 23.2l6.8 10.7M189.0 12.6l11.8 4.6M21.4 17.4l-5.4 -6.0M54.2 25.5l-4.1 -10.9M20.0 15.3l8.7 -8.9M-1.1 9.5l3.4 10.1M40.3 19.0l7.0 9.8M185.4 12.4l-0.6 11.9M35.2 16.9l-6.3 -7.7M86.2 31.4l8.8 8.2M14.4 13.9l5.0 -6.9M101.2 30.6l-3.3 -7.4M155.5 22.6l-5.8 6.9M172.1 20.6l-8.7 -7.4M10.5 9.7l8.4 -5.6M121.4 24.8l-4.8 -9.1M150.7 22.4l-8.5 -8.4M62.6 23.0l-7.6 7.8M66.3 27.9l5.6 -10.5M166.7 18.4l1.1 -11.8M156.2 21.1l-9.7 -3.5M-3.8 6.9l6.0 9.6M65.6 27.2l-5.9 -11.6M130.2 28.1l-1.5 11.0M150.6 21.4l4.7 -10.2M-3.7 6.3l6.3 -8.5M199.0 9.7l6.3 5.5M120.7 29.6l7.4 6.6M199.7 11.4l-8.0 -5.0M78.5 26.7l-8.8 9.1M134.7 27.7l-7.6 -3.0M27.2 18.9l-9.6 2.8M117.3 29.7l8.0 -6.3M95.3 32.0l-10.1 -6.6M186.8 10.8l-8.5 -7.2M90.6 26.9l-6.5 -7.4M23.6 15.7l7.2 -6.6M151.7 24.8l4.6 8.0M18.1 17.1l10.5 -5.0M142.2 22.8l-2.4 8.9M201.7 11.1l-7.0 -6.1M-0.3 6.0l-2.6 -8.0M137.4 26.0l-4.6 8.5M98.8 26.7l-4.8 -11.1M171.7 19.3l-5.1 10.9M72.2 28.1l9.9 -7.0M33.0 19.9l-4.3 -9.8M85.6 28.9l6.5 -5.3M39.2 21.6l-2.9 -11.5M63.5 28.2l5.5 8.1M18.9 16.2l8.0 -5.2M61.3 24.8l5.8 5.6M137.5 26.2l-5.9 -8.0M26.8 17.8l7.3 10.0M53.7 20.9l5.2 11.7M132.1 28.5l-7.2 -7.9M64.9 24.6l-2.0 -11.0M24.5 18.1l-10.7 5.0M104.6 30.6l6.6 -7.1M23.0 16.0l2.0 9.8M169.2 19.4l7.9 9.6M197.1 10.8l1.9 -9.9M83.1 26.0l-1.6 -8.7M37.3 19.6l9.2 -4.8M148.9 22.1l-5.0 -6.6M91.3 29.3l-6.7 -7.1M118.7 28.8l-4.2 7.9M53.6 21.8l7.4 -7.8M174.9 16.6l-0.5 10.7M196.9 9.9l-7.5 -4.4M163.2 23.0l-2.1 12.4M183.1 16.6l-3.9 9.3M179.5 14.8l7.2 -9.6M21.8 17.3l-8.7 6.5M31.8 16.7l-1.2 -9.3M145.9 21.4l-3.4 11.2M109.2 28.8l-5.7 -11.2M13.3 15.2l-6.9 -7.9M194.7 13.6l-4.6 8.4M93.1 30.3l-9.7 5.9M137.3 27.2l-6.4 -7.5M144.5 22.6l-10.0 -8.2M163.5 18.0l-9.4 -5.1M57.2 23.6l-6.4 6.2M73.8 24.8l4.8 -10.6M64.3 28.0l6.2 6.0M127.6 25.1l8.3 7.1M13.1 11.3l0.3 -11.9M66.4 28.4l4.5 11.2M75.8 26.5l6.9 -8.6M61.4 27.3l2.8 7.6M64.2 24.9l-9.5 4.5M161.2 22.5l8.5 4.3M43.6 22.4l-4.4 -11.9M205.7 8.6l-8.9 -7.0M158.6 18.8l3.3 -9.1M191.0 10.9l-0.6 11.6M44.6 22.3l-4.6 -11.7M204.3 9.7l9.0 2.9M184.2 12.3l-1.1 10.7M10.2 9.2l1.7 12.9M23.3 17.8l8.9 -7.8M27.6 16.8l-6.6 -8.6M30.8 18.4l7.5 -3.6M160.2 22.1l-7.1 -4.7M67.2 28.9l-7.4 10.6M171.7 19.9l-1.0 8.5M193.1 10.1l-5.0 11.5M56.8 25.3l7.3 -9.2M58.6 25.5l5.7 7.2M179.1 18.5l1.9 -9.0' stroke='%23173d28' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M58.9 24.4l1.7 9.8M178.8 14.8l-3.0 9.1M83.4 26.2l5.8 4.7M108.0 31.4l5.3 4.7M30.5 17.9l-5.3 6.6M118.1 25.7l-5.8 -5.9M24.4 18.0l-6.2 8.4M140.8 22.6l-1.8 8.7M30.4 20.3l-3.8 -10.1M201.0 9.5l-1.8 10.4M178.4 16.9l8.9 4.8M82.0 26.4l7.0 -4.1M146.7 23.9l-2.1 9.4M181.5 15.2l4.2 6.5M41.9 19.2l-4.5 -9.7M9.6 14.3l-2.2 -7.7M164.3 17.3l-0.1 7.7M149.6 20.6l-4.2 -7.8M153.1 21.8l-7.0 7.2M186.9 12.1l1.2 -8.9M173.2 18.2l5.6 4.9M86.3 29.5l3.8 -7.0M97.7 27.4l-8.2 7.2M5.1 10.3l4.4 8.3M164.9 19.5l-0.8 7.4M31.8 19.4l-2.5 -8.3M141.5 26.7l-2.4 9.3M102.2 28.3l8.3 6.1M160.8 18.1l4.1 -8.9M196.9 7.9l-9.4 -3.3M2.3 8.3l5.5 7.0M192.3 14.0l-9.4 -4.6M82.7 25.9l-6.8 -8.5M123.5 25.1l4.5 -8.8M114.3 30.8l-7.1 -7.6M74.8 29.0l-5.7 -8.4M164.5 19.5l-4.8 6.7M88.8 31.5l-2.6 -8.1M9.4 13.0l5.1 -7.5M151.2 22.9l-6.6 -3.7M192.6 10.5l5.0 5.0M62.3 24.9l-1.6 -7.9M180.3 16.0l-3.1 6.5M26.0 17.5l-5.1 -7.3M141.1 25.1l-4.9 7.0M180.6 16.9l-4.4 9.5M41.9 20.1l-7.5 7.2M152.4 22.5l4.9 6.6M136.1 28.2l-5.2 -5.3M158.2 20.5l-5.7 6.4M6.7 10.5l7.1 -3.4M190.2 10.4l8.0 4.3M151.5 25.1l-8.1 -6.5M59.4 27.4l9.7 -4.5M51.7 22.8l-6.2 5.0M-1.0 7.8l-7.6 6.0M33.4 18.9l-5.0 7.9M193.8 12.5l-6.6 -5.6M52.5 25.5l5.8 -4.1M22.8 16.1l-5.7 4.2M122.3 26.5l-2.8 6.4M109.3 28.2l6.2 7.9M10.8 14.2l-6.4 3.0M164.8 17.9l2.5 -10.0M27.8 18.1l-5.5 6.7M71.8 28.0l-7.0 4.5M31.7 18.6l0.9 10.2M181.8 13.6l2.5 -6.7M125.8 26.9l-7.0 5.7M162.8 19.4l3.7 -6.8M175.5 14.9l-7.6 -6.2M126.1 29.2l-8.5 -4.6M43.0 19.7l4.3 9.2M190.6 10.6l3.5 -7.9M191.9 14.3l9.9 3.5M35.1 18.7l4.7 9.2M175.4 14.7l9.2 4.8M54.2 23.4l5.2 -6.8M141.1 25.2l7.1 5.8M184.1 16.1l-4.3 5.6M114.0 26.5l-6.2 6.4M71.6 25.7l-7.2 -7.0M136.1 23.1l3.7 -6.9M177.9 15.7l4.3 -8.2M39.6 21.3l9.2 -4.9M204.8 7.2l-7.2 -2.7M19.2 12.6l7.0 -1.8M92.8 31.0l-2.3 -8.8M165.7 20.9l4.7 -9.2M156.8 24.3l-5.4 -8.8M80.6 30.3l-6.7 -4.9M147.6 23.7l-1.9 9.4M69.1 25.4l-5.2 5.9M32.2 16.1l2.6 7.2M16.4 12.1l-8.0 3.1M5.1 8.3l-4.8 -5.4M118.9 28.6l4.6 -6.4M80.5 29.2l-2.7 -8.1M189.2 14.5l-3.3 9.4M134.4 28.4l9.1 5.3M175.5 17.2l9.4 3.3M86.5 28.4l-6.0 6.9M3.0 12.3l7.9 -5.1M191.5 9.7l-4.4 8.4M33.9 19.0l9.6 -3.0M184.2 11.7l6.8 8.3M169.8 19.8l0.1 10.5M144.9 22.8l4.9 -9.2M35.5 18.4l6.8 7.6M98.0 27.5l3.5 -8.5M186.0 15.0l-5.4 -6.3M190.9 14.4l-4.9 -5.9M76.4 29.6l-4.8 9.9M37.8 20.9l2.9 8.0M167.1 20.0l-2.0 7.6M156.5 19.8l-5.6 5.7M66.9 27.0l8.5 -4.9M150.1 22.3l-1.6 7.1M50.4 22.5l-6.5 3.8M14.2 13.5l7.5 -3.3M179.0 14.3l-7.7 -7.4M76.2 29.0l-4.8 -7.3M53.6 23.6l8.3 -5.0M45.9 21.7l2.9 8.0M53.0 21.6l-4.2 -9.7M12.7 12.2l9.5 -2.4M203.9 9.6l-5.4 -4.9M30.1 18.1l7.8 -7.6M201.0 11.4l-3.6 8.4M17.3 11.9l7.9 -7.3M103.8 29.4l-5.8 6.3M151.3 20.5l5.0 8.8M186.1 14.2l-1.2 8.8M-2.7 10.2l-5.6 -7.3M200.6 10.4l6.7 3.3M114.4 26.4l-5.5 -6.3M46.1 22.8l-8.3 2.9M112.3 28.4l3.4 6.7M113.6 26.7l-5.4 -5.4M167.5 20.1l4.3 -5.6M17.4 13.3l-3.4 -7.1M107.8 29.7l-6.6 7.0M182.0 17.1l-8.5 -5.1M48.8 22.1l-5.8 7.6M64.8 23.9l-4.8 7.7M110.1 28.2l3.8 6.0M70.2 29.4l-5.4 7.7M16.2 15.1l-5.2 7.8M72.2 26.0l-5.6 -7.1M153.8 19.8l9.2 4.5' stroke='%232b6340' stroke-width='1.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M194.1 11.5l-3.2 7.0M12.1 14.9l-7.3 3.8M161.1 21.1l-3.2 -5.7M11.8 11.1l-6.5 5.8M153.6 22.7l-3.7 -5.1M126.6 29.1l-6.7 -3.9M23.7 17.4l-5.6 6.6M148.3 25.0l1.7 -5.2M19.1 14.1l-0.2 -6.7M107.7 30.3l-5.4 -3.8M184.1 15.8l5.1 4.8M140.2 24.7l4.0 -4.0M118.2 26.9l2.0 -6.2M164.2 20.5l2.1 -6.1M117.8 28.1l3.8 -4.5M49.4 24.0l-4.9 -6.7M74.0 28.3l-2.5 5.1M81.7 28.3l-5.5 5.8M15.7 13.0l4.8 5.4M110.9 28.0l4.4 4.7M58.1 23.7l-4.5 -5.5M123.3 26.0l5.6 6.6M140.1 24.6l3.4 -8.3M17.4 13.8l-2.0 -5.8M47.6 21.0l-7.7 2.9M194.0 9.3l4.9 -6.9M123.2 27.9l5.8 6.4M158.3 20.1l6.2 4.4M109.0 28.7l-5.0 5.6M51.4 24.4l5.1 5.2M190.4 13.1l-0.3 7.3M19.4 17.1l-7.7 4.3M134.9 24.5l3.3 -7.0M175.3 17.8l4.5 2.9M141.3 25.4l-2.9 -4.8M34.9 20.3l2.5 6.8M22.6 15.1l-5.1 2.2M108.7 30.5l2.1 4.6M97.8 29.4l-2.3 6.7M197.4 7.8l-8.0 -3.9M81.8 26.6l3.0 6.7M154.6 23.4l4.9 3.2M77.8 26.6l-3.9 3.2M157.3 20.4l-2.9 7.1M90.4 27.6l-4.9 3.5M95.5 30.2l5.9 -4.5M120.2 28.3l-5.2 -3.4M63.9 26.9l1.4 5.1M155.9 20.7l5.3 1.8M136.0 24.0l-2.3 -5.0M161.4 21.6l-0.1 8.6M113.2 30.5l3.4 3.7M99.8 28.5l-3.4 -4.0M27.9 17.5l-0.3 -8.7M24.1 17.3l-4.4 -6.3M181.1 15.8l3.9 -7.8M25.0 18.3l1.1 5.4M62.1 25.9l5.3 -5.0M155.6 22.0l-5.0 -1.8M59.6 26.3l-4.9 -5.4M56.4 25.8l5.7 -3.9M2.3 8.2l-4.4 6.7M78.9 25.9l-6.5 -5.1M197.8 7.6l-0.9 7.6M92.6 27.5l4.9 4.0M173.8 17.3l3.1 -4.8M24.5 16.8l5.0 -3.3M195.3 10.4l7.2 4.8M156.2 23.6l3.3 -4.6M194.9 9.7l-5.2 -4.6M17.8 15.6l4.7 -4.6M99.5 30.5l-6.4 4.0M7.1 9.7l-2.7 -4.6M163.6 18.7l-1.4 8.5M100.8 28.7l-2.1 -6.6M55.6 25.8l3.8 -6.7M88.6 27.8l3.4 7.1M165.6 20.6l-7.4 -2.7M3.4 11.4l6.4 -4.3M78.8 29.8l-1.1 -5.9M55.1 23.7l7.2 -3.6M202.8 8.7l4.7 4.9M80.4 27.6l3.7 6.6M98.3 28.5l6.0 -3.6M201.6 7.3l4.5 4.3M51.8 22.2l4.2 -4.8M190.5 13.8l2.0 -5.9M92.4 26.9l4.9 4.9M1.5 11.1l2.2 5.6M36.2 20.1l-2.8 -5.7M197.2 9.0l4.4 -6.9M188.3 10.8l3.2 -7.4M111.7 29.3l-2.6 4.4M12.5 11.5l-2.3 -8.6M160.9 20.9l2.9 -4.3M6.3 9.0l0.0 -6.0M185.8 13.7l6.1 2.9M21.1 15.2l3.3 7.0M124.5 25.5l5.5 3.7M75.2 28.6l-3.8 4.7M151.2 25.0l0.6 -6.3M-1.3 10.1l4.0 -4.1M1.2 7.6l-5.7 3.6M90.0 27.9l-5.1 -6.3M90.5 28.7l3.8 -5.9M163.7 21.7l-5.2 -5.9M195.4 11.1l2.3 -5.4M157.3 21.6l-3.0 7.8M67.0 26.1l-2.6 -6.0M204.7 6.2l5.3 -6.4' stroke='%23468556' stroke-width='1.15' stroke-linecap='round' fill='none'/%3E%3Cpath d='M171.5 17.3l0.7 -3.7M143.5 24.7l-2.4 -4.8M62.9 26.4l2.8 3.6M99.0 27.9l-2.7 4.7M83.0 27.2l3.4 4.9M114.7 29.9l-1.8 2.4M109.7 27.7l-1.3 3.6M70.0 26.9l-2.0 -3.7M161.1 20.9l-5.2 -2.4M129.0 25.4l-4.2 -2.8M-0.0 10.0l4.7 -1.9M65.5 27.3l0.7 3.0M188.5 13.5l1.0 -3.5M41.2 21.4l1.6 5.1M182.0 13.5l2.0 2.9M69.3 27.4l-1.6 -5.3M95.6 27.5l-2.5 4.5M7.3 12.4l-2.5 -3.2M202.8 8.5l-2.0 2.4M141.8 23.8l-3.7 3.4M5.4 11.6l-1.2 -3.9M46.8 21.7l-4.1 1.3M30.5 17.2l-0.5 -4.5M60.1 26.4l2.7 -3.3M76.7 27.7l4.3 -4.1M164.3 20.7l-2.2 2.2M162.8 20.4l-2.1 5.4M112.1 28.5l-1.6 3.9M111.2 29.9l-5.1 -3.0M109.2 28.8l-3.4 2.3M196.5 10.2l-4.1 -1.0M129.6 25.6l1.4 -2.9M144.4 22.9l-2.9 -3.3M109.2 28.3l5.1 2.7M122.0 27.0l2.9 -3.6M15.5 14.3l3.4 -1.3M29.1 17.3l0.8 5.2M181.9 15.1l0.6 -5.2M61.8 24.3l-0.6 -4.6M75.2 28.5l3.2 -2.8' stroke='%236aa877' stroke-width='0.9' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='18' cy='15.5' r='4.5' fill='%23ffd98a' opacity='.22'/%3E%3Ccircle cx='18' cy='15.5' r='1.7' fill='%23fff1c9'/%3E%3Ccircle cx='62' cy='24.6' r='4.5' fill='%23ffd98a' opacity='.22'/%3E%3Ccircle cx='62' cy='24.6' r='1.7' fill='%23fff1c9'/%3E%3Ccircle cx='138' cy='26.3' r='4.5' fill='%23ffd98a' opacity='.22'/%3E%3Ccircle cx='138' cy='26.3' r='1.7' fill='%23fff1c9'/%3E%3Ccircle cx='182' cy='14.4' r='4.5' fill='%23ffd98a' opacity='.22'/%3E%3Ccircle cx='182' cy='14.4' r='1.7' fill='%23fff1c9'/%3E%3Cpath d='M100 32.0v5' stroke='%23c9a467' stroke-width='.8'/%3E%3Crect x='98' y='35.5' width='4' height='3' rx='.8' fill='%23c9a467'/%3E%3Ccircle cx='100' cy='44.0' r='7' fill='%23c23a44'/%3E%3Cpath d='M93 44.0a7 7 0 0 0 14 0' fill='%237d1d25' opacity='.35'/%3E%3Ccircle cx='97.5' cy='41.3' r='1.9' fill='%23fff' opacity='.5'/%3E%3Cpath d='M38 23.2v3' stroke='%23c9a467' stroke-width='.8'/%3E%3Crect x='36' y='24.7' width='4' height='3' rx='.8' fill='%23c9a467'/%3E%3Ccircle cx='38' cy='30.7' r='4.5' fill='%23d8b57a'/%3E%3Cpath d='M33.5 30.7a4.5 4.5 0 0 0 9.0 0' fill='%238a6630' opacity='.35'/%3E%3Ccircle cx='36.4' cy='29.0' r='1.2' fill='%23fff' opacity='.5'/%3E%3Cpath d='M162 23.2v3' stroke='%23c9a467' stroke-width='.8'/%3E%3Crect x='160' y='24.7' width='4' height='3' rx='.8' fill='%23c9a467'/%3E%3Ccircle cx='162' cy='30.7' r='4.5' fill='%23d8b57a'/%3E%3Cpath d='M157.5 30.7a4.5 4.5 0 0 0 9.0 0' fill='%238a6630' opacity='.35'/%3E%3Ccircle cx='160.4' cy='29.0' r='1.2' fill='%23fff' opacity='.5'/%3E%3C/svg%3E") left top/200px 64px repeat-x;pointer-events:none}
+.gb-snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .gb-hero-in{position:relative;max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
 .gb-kicker{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#d8b57a}
 .gb-kicker svg{width:14px;height:14px;fill:none;stroke:#d8b57a;stroke-width:1.6;stroke-linecap:round}
 .gb-hero h1{margin:14px 0 14px;font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.4vw,68px);line-height:1.02;letter-spacing:-.02em;color:#fffaf0}
 .gb-hero p{margin:0 0 24px;max-width:46ch;font-size:16px;line-height:1.6;color:#e4ddcd}
-.gb-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
-.gb-hero-link{color:#f5efe3;font-size:14px;text-underline-offset:4px}
+.gb-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+.gb-btn.gb-btn--ghost{gap:10px;background:rgba(255,250,240,.06);border:1.5px solid rgba(245,239,227,.75);color:#fffaf0}
+.gb-btn.gb-btn--ghost:hover{background:rgba(255,250,240,.16);border-color:#fffaf0}
+.gb-btn--ghost svg{width:18px;height:18px;fill:none;stroke:#d8b57a;stroke-width:1.6;stroke-linejoin:round}
 .gb-hero-pic{display:grid;place-items:center}
 .gb-hero-pic img{width:100%;height:auto;max-height:440px;object-fit:cover;border-radius:22px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
 .gb-hero-pic svg{width:min(100%,420px);height:auto}
@@ -276,9 +276,9 @@
 .gb-set .gb-price{margin-top:4px}
 .gb-set-btn{margin:8px 14px 0}
 .gb-set-note{display:block;padding:8px 14px 14px;text-align:center;font-size:11.5px;color:#8a6630}
-@media(prefers-reduced-motion:reduce){.gb-snow{animation:none}}
 @media(max-width:900px){
   .gb-hero-in{grid-template-columns:1fr}
+  .gb-hero::after{height:48px;background-size:150px 48px}
   .gb-hero-pic{order:-1}
   .gb-wrap{grid-template-columns:1fr}
   .gb-box{position:relative;top:auto}
@@ -404,6 +404,52 @@ function init(){
   });
   render();
 }
+// falling snow over the hero: flakes of different sizes fall at their own speed and sway
+function snow(){
+  var cv = document.querySelector('[data-gb-snow]');
+  if(!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d'), flakes = [], w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), run = true, raf = 0;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function flake(top){
+    var r = Math.random() < 0.15 ? 2.2 + Math.random() * 1.6 : 0.7 + Math.random() * 1.5;
+    return {x: Math.random() * w, y: top ? Math.random() * h : -10, r: r, vy: 0.25 + r * 0.32 + Math.random() * 0.25,
+      sway: 0.4 + Math.random() * 1.1, phase: Math.random() * 6.28, step: 0.006 + Math.random() * 0.014, a: 0.35 + Math.random() * 0.5};
+  }
+  function size(){
+    var b = cv.getBoundingClientRect(); w = b.width; h = b.height;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var want = Math.round(w * h / 9000);
+    while(flakes.length < want) flakes.push(flake(true));
+    flakes.length = Math.min(flakes.length, want);
+  }
+  function draw(){
+    ctx.clearRect(0, 0, w, h);
+    flakes.forEach(function(f){
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283);
+      ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')'; ctx.fill();
+      if(f.r > 2){ ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 2.2, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,' + (f.a * 0.12) + ')'; ctx.fill(); }
+    });
+  }
+  function tick(){
+    flakes.forEach(function(f, i){
+      f.phase += f.step; f.y += f.vy; f.x += Math.sin(f.phase) * f.sway * 0.5;
+      if(f.y > h + 10 || f.x < -20 || f.x > w + 20) flakes[i] = flake(false);
+    });
+    draw();
+    if(run) raf = requestAnimationFrame(tick);
+  }
+  size(); draw();
+  window.addEventListener('resize', function(){ size(); draw(); });
+  if(still) return;
+  function start(){ if(!run){ run = true; raf = requestAnimationFrame(tick); } }
+  function stop(){ run = false; cancelAnimationFrame(raf); }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ es[0].isIntersecting ? start() : stop(); }).observe(cv);
+  }
+  document.addEventListener('visibilitychange', function(){ document.hidden ? stop() : start(); });
+  run = false; start();
+}
+snow();
 // assets/theme.js (window.OS) loads deferred, so start once the page has loaded
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
