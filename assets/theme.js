@@ -404,7 +404,14 @@
     giftShow();
     gift.addEventListener('change', addLabel);
     // arriving from "Make your own bundle" (?gift=1): the gift box starts ticked
-    if(/[?&]gift=1(&|$)/.test(location.search) && giftWrap && !giftWrap.hidden){ gift.checked = true; addLabel(); }
+    // and stays ticked: everything bought from the gift page goes in a gift box
+    if(/[?&]gift=1(&|$)/.test(location.search) && giftWrap && !giftWrap.hidden){
+      gift.checked = true; gift.disabled = true;
+      giftWrap.classList.add('is-locked');
+      var giftNote = giftWrap.querySelector('small');
+      if(giftNote) giftNote.textContent = 'Included: you\u2019re shopping from our gift bundle page.';
+      addLabel();
+    }
   }
   document.querySelectorAll('#pdThumbs .product-thumb').forEach(function(t){
     t.addEventListener('click', function(){ if(main && t.dataset.alt) main.alt = t.dataset.alt; });

@@ -5,7 +5,8 @@
   No bundle discount: each product keeps its own price. Every line gets a "Gift bundle" note with the
   same code, and each box lists what goes inside it, so the order shows what to pack together.
   Ready-made sets underneath: "Add to bag" adds the set with its gift box; sets where the customer
-  chooses scents or an option open their page with the gift box already ticked (?gift=1).
+  chooses scents or an option open their page with the gift box ticked and locked (?gift=1). Every
+  product and set link on this page carries ?gift=1, so whatever is bought from here gets a gift box.
   While "Offer gift boxes" is off, the page says gift boxes are coming soon; add #preview to the
   page address to see everything anyway.
   Hero photo: pick one in the theme editor (Customize > this page > Make your own bundle).
@@ -96,9 +97,9 @@
       {%- if p.variants.size > 1 -%}{%- assign psize = pv.title | downcase | remove: ' ' | replace: 'ml', ' ml' -%}{%- endif -%}
       <article class="gb-card" data-cat=" {{ pkeys | strip }} " data-variant="{{ pv.id }}" data-cents="{{ pv.price }}" data-name="{{ pname | escape }}{% if psize != blank %} ({{ psize }}){% endif %}">
         <span class="gb-tag" aria-hidden="true">In your box</span>
-        <a class="gb-pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% if p.featured_image != blank %}<img loading="lazy" alt="" src="{{ p.featured_image | image_url: width: 400 }}" width="200" height="200">{% endif %}</a>
+        <a class="gb-pic" href="{{ p.url }}?gift=1" tabindex="-1" aria-hidden="true">{% if p.featured_image != blank %}<img loading="lazy" alt="" src="{{ p.featured_image | image_url: width: 400 }}" width="200" height="200">{% endif %}</a>
         <div class="gb-txt">
-          <a class="gb-name" href="{{ p.url }}">{{ pname }}</a>
+          <a class="gb-name" href="{{ p.url }}?gift=1">{{ pname }}</a>
           <span class="gb-price">{{ pv.price | money_without_trailing_zeros }}{% if psize != blank %} · {{ psize }}{% endif %}</span>
         </div>
         <div class="gb-qty">
@@ -169,9 +170,9 @@
       {%- capture sname -%}{% render 'product-name', product: p, part: 'card' %}{%- endcapture -%}
       {%- capture stag -%}{% render 'product-name', product: p, part: 'tagline' %}{%- endcapture -%}
       <article class="gb-set">
-        <a class="gb-set-pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% if p.featured_image != blank %}<img loading="lazy" alt="" src="{{ p.featured_image | image_url: width: 600 }}" width="300" height="300">{% endif %}</a>
+        <a class="gb-set-pic" href="{{ p.url }}?gift=1" tabindex="-1" aria-hidden="true">{% if p.featured_image != blank %}<img loading="lazy" alt="" src="{{ p.featured_image | image_url: width: 600 }}" width="300" height="300">{% endif %}</a>
         <div class="gb-set-txt">
-          <a class="gb-name" href="{{ p.url }}">{{ sname | strip }}</a>
+          <a class="gb-name" href="{{ p.url }}?gift=1">{{ sname | strip }}</a>
           <span class="gb-set-tag">{{ stag | strip }}</span>
           <span class="gb-price">{% if p.variants.size > 1 %}From {{ p.price_min | money_without_trailing_zeros }}{% else %}{% if sv.compare_at_price > sv.price %}<s>{{ sv.compare_at_price | money_without_trailing_zeros }}</s> {% endif %}{{ sv.price | money_without_trailing_zeros }}{% endif %}</span>
         </div>
