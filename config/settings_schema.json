@@ -168,7 +168,7 @@
         "id": "gift_xl_max",
         "label": "Extra large (29 cm) holds up to",
         "default": 6,
-        "info": "Also the most products a customer can put in one Make your own bundle."
+        "info": "More products than this go in more than one box."
       }
     ]
   }

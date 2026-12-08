@@ -112,6 +112,19 @@
     }
     return null;
   };
+  // more products than the largest box holds: as many largest boxes as needed, then one for the rest
+  window.OS.giftBoxes = function(el, n){
+    if(!el || n < 1) return [];
+    var max = (el.dataset.gbMax || '').split(',').map(Number), ids = (el.dataset.gbVariants || '').split(',');
+    var big = -1;
+    for(var i = 0; i < ids.length; i++){ if(ids[i] && max[i] > 0 && (big < 0 || max[i] > max[big])) big = i; }
+    if(big < 0) return [];
+    var out = [], cap = max[big], largest = window.OS.giftBox(el, cap);
+    while(n > cap){ out.push(largest); n -= cap; }
+    var last = window.OS.giftBox(el, n);
+    if(last) out.push(last);
+    return out;
+  };
   window.OS.picksMissing = function(picker){
     return picker.querySelectorAll('.bp-slot').length - picker.querySelectorAll('.bp-slot input:checked').length;
   };
@@ -363,7 +376,10 @@
   function giftPick(){
     if(!gift) return null;
     var n = (parseInt(add.dataset.items || '1', 10) || 1) + (extra && extra.checked ? 1 : 0);
-    return window.OS.giftBox(gift, n);
+    var gs = window.OS.giftBoxes(gift, n);
+    if(!gs.length) return null;
+    return {boxes: gs, cents: gs.reduce(function(t, g){ return t + g.cents; }, 0),
+      name: gs.length === 1 ? gs[0].name.toLowerCase() : gs.length + ' boxes'};
   }
   function giftShow(){
     if(!gift) return;
@@ -371,7 +387,7 @@
     if(giftWrap) giftWrap.hidden = !g;
     if(!g){ gift.checked = false; return; }
     var sizeEl2 = document.getElementById('pdGiftSize'), priceEl2 = document.getElementById('pdGiftPrice');
-    if(sizeEl2) sizeEl2.textContent = '(' + g.name.toLowerCase() + ')';
+    if(sizeEl2) sizeEl2.textContent = '(' + g.name + ')';
     if(priceEl2) priceEl2.textContent = g.cents > 0 ? '+' + money(g.cents).replace('.00', '') : 'Free';
   }
   function addLabel(){
@@ -384,7 +400,12 @@
     add.textContent = 'Add to bag · ' + price;
   }
   if(extra){ extra.addEventListener('change', function(){ giftShow(); addLabel(); }); if(extra.checked) addLabel(); }
-  if(gift){ giftShow(); gift.addEventListener('change', addLabel); }
+  if(gift){
+    giftShow();
+    gift.addEventListener('change', addLabel);
+    // arriving from "Make your own bundle" (?gift=1): the gift box starts ticked
+    if(/[?&]gift=1(&|$)/.test(location.search) && giftWrap && !giftWrap.hidden){ gift.checked = true; addLabel(); }
+  }
   document.querySelectorAll('#pdThumbs .product-thumb').forEach(function(t){
     t.addEventListener('click', function(){ if(main && t.dataset.alt) main.alt = t.dataset.alt; });
   });
@@ -444,9 +465,8 @@
     }
     var g = gift && gift.checked ? giftPick() : null;
     if(g){
-      for(var k = 0; k < n; k++) list.push(g.id);
       props = props || {};
-      props[g.id] = {'Gift box for': forName};
+      for(var k = 0; k < n; k++) g.boxes.forEach(function(b){ list.push(b.id); props[b.id] = {'Gift box for': forName}; });
       name += ' + gift box';
     }
     window.OS.addToBag(list.join(','), name, add, props);

@@ -1,11 +1,14 @@
 {%- comment -%}
   "Make your own gift bundle" page (template page.make-your-own). The customer picks any single
-  products; they go in the bag together with a kraft gift box whose size follows how many products
-  were picked (Theme settings > Gift box). No bundle discount: each product keeps its own price.
-  Every line gets a "Gift bundle" note with the same code, and the box lists what goes inside it,
-  so the order shows what to pack together. Ready-made sets are suggested underneath.
+  products; they go in the bag with a kraft gift box whose size follows how many products were
+  picked (Theme settings > Gift box); more products than the largest box holds go in more boxes.
+  No bundle discount: each product keeps its own price. Every line gets a "Gift bundle" note with the
+  same code, and each box lists what goes inside it, so the order shows what to pack together.
+  Ready-made sets underneath: "Add to bag" adds the set with its gift box; sets where the customer
+  chooses scents or an option open their page with the gift box already ticked (?gift=1).
   While "Offer gift boxes" is off, the page says gift boxes are coming soon; add #preview to the
-  page address to see the builder anyway.
+  page address to see everything anyway.
+  Hero photo: pick one in the theme editor (Customize > this page > Make your own bundle).
 {%- endcomment -%}
 {%- liquid
   assign gb = all_products[settings.gift_box_handle]
@@ -18,23 +21,55 @@
   endif
   assign src = collections[section.settings.source]
   assign sets = collections[section.settings.sets_collection]
-  assign xl = settings.gift_xl_max | default: 6
 -%}
-{%- render 'page-hero', style: 'faq', kicker: section.settings.kicker, heading: page.title, text: section.settings.intro -%}
+<section class="gb-hero">
+  <div class="gb-snow" aria-hidden="true"></div>
+  <div class="gb-hero-in">
+    <div class="gb-hero-txt">
+      <span class="gb-kicker"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>{{ section.settings.kicker }}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></span>
+      <h1>{{ page.title }}</h1>
+      <p>{{ section.settings.intro }}</p>
+      <div class="gb-hero-cta"{% unless on %} data-gb-only hidden{% endunless %}>
+        <a class="gb-btn gb-btn--gold" href="#gbBuild">Start your bundle</a>
+        <a class="gb-hero-link" href="#gbSets">or choose a ready-made set</a>
+      </div>
+    </div>
+    <div class="gb-hero-pic">
+      {%- if section.settings.hero_image != blank -%}
+      {{ section.settings.hero_image | image_url: width: 1400 | image_tag: loading: 'eager', sizes: '(min-width: 900px) 560px, 100vw', widths: '600, 900, 1200, 1400', alt: section.settings.hero_alt }}
+      {%- else -%}
+      <svg viewBox="0 0 400 300" role="img" aria-label="A kraft gift box tied with a red ribbon">
+        <ellipse cx="200" cy="262" rx="150" ry="20" fill="#0e211a" opacity=".45"/>
+        <path d="M70 140v95c0 18 58 32 130 32s130-14 130-32v-95" fill="#c9a77a"/>
+        <path d="M70 140v95c0 18 58 32 130 32" fill="#b8956a"/>
+        <ellipse cx="200" cy="140" rx="130" ry="32" fill="#a5835a"/>
+        <path d="M58 118v22c0 20 64 36 142 36s142-16 142-36v-22" fill="#d6b88d"/>
+        <ellipse cx="200" cy="118" rx="142" ry="36" fill="#e3c79c"/>
+        <path d="M182 82h36v185h-36z" fill="#b3313b"/>
+        <path d="M62 118c40 22 236 22 276 0v20c-40 22-236 22-276 0z" fill="#c23a44"/>
+        <path d="M200 96c-34-42-86-38-74-8 9 22 52 18 74 8zm0 0c34-42 86-38 74-8-9 22-52 18-74 8z" fill="#c23a44"/>
+        <path d="M200 96c-10 22-24 40-38 48m38-48c10 22 24 40 38 48" stroke="#a12a33" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <circle cx="200" cy="96" r="11" fill="#a12a33"/>
+        <path d="M250 66l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#d8b57a"/>
+      </svg>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
 
 {%- unless on -%}
 <section class="gb-soon" data-gb-soon>
   <p>{{ section.settings.coming_soon }}</p>
-  <a class="btn primary" href="{{ routes.collections_url }}/bundles">See our gift sets</a>
+  <a class="gb-btn" href="{{ routes.collections_url }}/bundles">See our gift sets</a>
 </section>
 {%- endunless -%}
 
-<section class="gb-wrap" data-gb-builder{% unless on %} hidden{% endunless %}>
+<section class="gb-wrap" id="gbBuild" data-gb-builder data-gb-only{% unless on %} hidden{% endunless %}>
   <div class="gb-main">
     <ol class="gb-steps">
-      <li><b>1</b> Pick up to {{ xl }} products</li>
-      <li><b>2</b> We choose the right gift box</li>
-      <li><b>3</b> It arrives packed, ready to give</li>
+      <li><b>1</b><span>Pick the products you love</span></li>
+      <li><b>2</b><span>We choose the right gift box</span></li>
+      <li><b>3</b><span>It arrives packed, ready to give</span></li>
     </ol>
     <div class="gb-filters" role="group" aria-label="Show products from">
       <button type="button" class="is-on" data-gb-filter="">All</button>
@@ -57,6 +92,7 @@
       {%- assign psize = '' -%}
       {%- if p.variants.size > 1 -%}{%- assign psize = pv.title | downcase | remove: ' ' | replace: 'ml', ' ml' -%}{%- endif -%}
       <article class="gb-card" data-cat=" {{ pkeys | strip }} " data-variant="{{ pv.id }}" data-cents="{{ pv.price }}" data-name="{{ pname | escape }}{% if psize != blank %} ({{ psize }}){% endif %}">
+        <span class="gb-tag" aria-hidden="true">In your box</span>
         <a class="gb-pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% if p.featured_image != blank %}<img loading="lazy" alt="" src="{{ p.featured_image | image_url: width: 400 }}" width="200" height="200">{% endif %}</a>
         <div class="gb-txt">
           <a class="gb-name" href="{{ p.url }}">{{ pname }}</a>
@@ -74,122 +110,211 @@
     </div>
   </div>
 
-  <aside class="gb-box" id="gbBox" aria-live="polite"{% if gb != blank %}{% render 'gift-box-data', gb: gb %}{% endif %} data-max="{{ xl }}">
-    <h2>Your gift bundle</h2>
-    <p class="gb-empty" data-gb-empty>Add products to start your bundle.</p>
-    <ul class="gb-list" data-gb-list></ul>
-    <div class="gb-line gb-boxline" data-gb-boxline hidden><span>Kraft gift box, <b data-gb-size></b></span><span data-gb-boxprice></span></div>
-    <div class="gb-line gb-total"><span>Total</span><strong data-gb-total>£0</strong></div>
-    <button type="button" class="btn primary gb-add" data-gb-add disabled>Add bundle to bag</button>
-    <p class="gb-small">Up to {{ xl }} products in one box. Each product keeps its usual price. Free UK delivery on every order.</p>
+  <aside class="gb-box" id="gbBox" aria-live="polite"{% if gb != blank %}{% render 'gift-box-data', gb: gb %}{% endif %}>
+    <svg class="gb-bow" aria-hidden="true" viewBox="0 0 120 60"><path d="M60 34C44 8 12 6 18 26c4 14 26 12 42 8zm0 0c16-26 48-28 42-8-4 14-26 12-42 8z" fill="#c23a44"/><path d="M60 34c-6 10-14 18-24 24m24-24c6 10 14 18 24 24" stroke="#a12a33" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="33" r="8" fill="#a12a33"/></svg>
+    <div class="gb-box-in">
+      <h2>Your gift box</h2>
+      <p class="gb-empty" data-gb-empty>Add products to start your bundle.</p>
+      <ul class="gb-list" data-gb-list></ul>
+      <div class="gb-line gb-boxline" data-gb-boxline hidden><span data-gb-size></span><span data-gb-boxprice></span></div>
+      <div class="gb-line gb-total"><span>Total</span><strong data-gb-total>£0</strong></div>
+      <button type="button" class="gb-btn gb-add" data-gb-add disabled>Add bundle to bag</button>
+      <p class="gb-small">Each product keeps its usual price. Free UK delivery on every order.</p>
+    </div>
   </aside>
 </section>
 
 <div class="gb-bar" data-gb-bar hidden>
   <span data-gb-barcount>0 products</span>
   <strong data-gb-bartotal>£0</strong>
-  <a class="btn primary" href="#gbBox">View bundle</a>
+  <a class="gb-btn" href="#gbBox">View bundle</a>
 </div>
 
 {%- if sets != blank and sets.products.size > 0 -%}
-<section class="gb-sets">
-  <div class="gb-sets-head">
-    <h2>{{ section.settings.sets_heading }}</h2>
-    <p>{{ section.settings.sets_text }}</p>
-  </div>
-  <div class="shop-grid">
-    {%- for p in sets.products limit: 12 -%}{%- render 'shop-card', product: p, plain: true -%}{%- endfor -%}
+<section class="gb-sets" id="gbSets" data-gb-only{% unless on %} hidden{% endunless %}>
+  <div class="gb-sets-in">
+    <div class="gb-sets-head">
+      <h2>{{ section.settings.sets_heading }}</h2>
+      <p>{{ section.settings.sets_text }}</p>
+    </div>
+    <div class="gb-set-grid">
+    {%- for p in sets.products limit: 16 -%}
+      {%- liquid
+        assign sv = p.selected_or_first_available_variant
+        assign s_slots = 0
+        for i in (1..6)
+          assign sk = 'bundle_choice_' | append: i
+          assign slist = p.metafields.custom[sk].value
+          if slist != blank and slist.size > 0
+            assign s_slots = s_slots | plus: 1
+          endif
+        endfor
+        assign s_items = 1
+        assign s_inc = p.metafields.custom.includes.value
+        if s_slots > 0
+          assign s_items = s_slots
+        elsif s_inc != blank and s_inc.size > 0
+          assign s_items = s_inc.size
+        endif
+        assign s_items = sv.metafields.custom.item_count.value | default: s_items
+        assign s_choose = false
+        if s_slots > 0 or p.variants.size > 1
+          assign s_choose = true
+        endif
+      -%}
+      {%- capture sname -%}{% render 'product-name', product: p, part: 'card' %}{%- endcapture -%}
+      {%- capture stag -%}{% render 'product-name', product: p, part: 'tagline' %}{%- endcapture -%}
+      <article class="gb-set">
+        <a class="gb-set-pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% if p.featured_image != blank %}<img loading="lazy" alt="" src="{{ p.featured_image | image_url: width: 600 }}" width="300" height="300">{% endif %}</a>
+        <div class="gb-set-txt">
+          <a class="gb-name" href="{{ p.url }}">{{ sname | strip }}</a>
+          <span class="gb-set-tag">{{ stag | strip }}</span>
+          <span class="gb-price">{% if p.variants.size > 1 %}From {{ p.price_min | money_without_trailing_zeros }}{% else %}{% if sv.compare_at_price > sv.price %}<s>{{ sv.compare_at_price | money_without_trailing_zeros }}</s> {% endif %}{{ sv.price | money_without_trailing_zeros }}{% endif %}</span>
+        </div>
+        {%- if s_choose -%}
+        <a class="gb-btn gb-set-btn" href="{{ p.url }}?gift=1">{% if s_slots > 0 %}Choose scents &amp; add{% else %}Choose &amp; add{% endif %}</a>
+        {%- else -%}
+        <button type="button" class="gb-btn gb-set-btn" data-gb-set data-variant="{{ sv.id }}" data-items="{{ s_items }}" data-name="{{ sname | strip | escape }}"{% unless sv.available %} disabled{% endunless %}>{% if sv.available %}Add to bag{% else %}Sold out{% endif %}</button>
+        {%- endif -%}
+        <span class="gb-set-note" data-gb-setnote data-items="{{ s_items }}">Comes in a gift box</span>
+      </article>
+    {%- endfor -%}
+    </div>
   </div>
 </section>
 {%- endif -%}
 
 {%- style -%}
-.gb-soon{max-width:640px;margin:8px auto 40px;padding:22px 20px;text-align:center;border:1px dashed #b49366;border-radius:18px;background:#fbf7ef}
+.gb-hero{position:relative;overflow:hidden;background:#183127;color:#f5efe3;padding:clamp(36px,5vw,72px) max(5vw,16px) clamp(52px,6vw,84px)}
+.gb-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 30'%3E%3Cpath d='M0.0 6.0 L2.0 6.7 L4.0 7.3 L6.0 7.9 L8.0 8.5 L10.0 9.1 L12.0 9.6 L14.0 10.0 L16.0 10.5 L18.0 10.9 L20.0 11.2 L22.0 11.6 L24.0 11.9 L26.0 12.1 L28.0 12.4 L30.0 12.6 L32.0 12.7 L34.0 12.8 L36.0 12.9 L38.0 13.0 L40.0 13.0 L42.0 13.0 L44.0 12.9 L46.0 12.8 L48.0 12.7 L50.0 12.6 L52.0 12.4 L54.0 12.1 L56.0 11.9 L58.0 11.6 L60.0 11.2 L62.0 10.9 L64.0 10.5 L66.0 10.0 L68.0 9.6 L70.0 9.1 L72.0 8.5 L74.0 7.9 L76.0 7.3 L78.0 6.7 L80.0 6.0' fill='none' stroke='%233b6a47' stroke-width='1.4'/%3E%3Cpath d='M2.0 6.7 l4.7 -1.4 M2.0 6.7 l2.9 3.9 M4.0 7.3 l4.6 -1.5 M4.0 7.3 l3.0 3.8 M6.0 7.9 l4.6 -1.5 M6.0 7.9 l3.0 3.8 M8.0 8.5 l4.6 -1.6 M8.0 8.5 l3.1 3.7 M10.0 9.1 l4.6 -1.7 M10.0 9.1 l3.2 3.7 M12.0 9.6 l4.5 -1.8 M12.0 9.6 l3.2 3.6 M14.0 10.0 l4.5 -1.8 M14.0 10.0 l3.3 3.6 M16.0 10.5 l4.5 -1.9 M16.0 10.5 l3.3 3.5 M18.0 10.9 l4.4 -2.0 M18.0 10.9 l3.4 3.5 M20.0 11.2 l4.4 -2.1 M20.0 11.2 l3.5 3.4 M22.0 11.6 l4.4 -2.1 M22.0 11.6 l3.5 3.4 M24.0 11.9 l4.3 -2.2 M24.0 11.9 l3.6 3.3 M26.0 12.1 l4.3 -2.3 M26.0 12.1 l3.6 3.2 M28.0 12.4 l4.2 -2.4 M28.0 12.4 l3.7 3.2 M30.0 12.6 l4.2 -2.4 M30.0 12.6 l3.7 3.1 M32.0 12.7 l4.2 -2.5 M32.0 12.7 l3.8 3.0 M34.0 12.8 l4.1 -2.6 M34.0 12.8 l3.8 3.0 M36.0 12.9 l4.1 -2.7 M36.0 12.9 l3.9 2.9 M38.0 13.0 l4.0 -2.7 M38.0 13.0 l3.9 2.8 M40.0 13.0 l4.0 -2.8 M40.0 13.0 l4.0 2.8 M42.0 13.0 l3.9 -2.9 M42.0 13.0 l4.0 2.7 M44.0 12.9 l3.9 -2.9 M44.0 12.9 l4.1 2.6 M46.0 12.8 l3.8 -3.0 M46.0 12.8 l4.1 2.5 M48.0 12.7 l3.8 -3.1 M48.0 12.7 l4.2 2.5 M50.0 12.6 l3.7 -3.1 M50.0 12.6 l4.2 2.4 M52.0 12.4 l3.7 -3.2 M52.0 12.4 l4.3 2.3 M54.0 12.1 l3.6 -3.3 M54.0 12.1 l4.3 2.3 M56.0 11.9 l3.5 -3.3 M56.0 11.9 l4.3 2.2 M58.0 11.6 l3.5 -3.4 M58.0 11.6 l4.4 2.1 M60.0 11.2 l3.4 -3.4 M60.0 11.2 l4.4 2.0 M62.0 10.9 l3.4 -3.5 M62.0 10.9 l4.4 2.0 M64.0 10.5 l3.3 -3.5 M64.0 10.5 l4.5 1.9 M66.0 10.0 l3.3 -3.6 M66.0 10.0 l4.5 1.8 M68.0 9.6 l3.2 -3.7 M68.0 9.6 l4.5 1.7 M70.0 9.1 l3.1 -3.7 M70.0 9.1 l4.6 1.7 M72.0 8.5 l3.1 -3.8 M72.0 8.5 l4.6 1.6 M74.0 7.9 l3.0 -3.8 M74.0 7.9 l4.6 1.5 M76.0 7.3 l3.0 -3.9 M76.0 7.3 l4.6 1.4 M78.0 6.7 l2.9 -3.9 M78.0 6.7 l4.7 1.4' stroke='%232f5a3c' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='40.0' cy='16.0' r='2.4' fill='%23b3313b'/%3E%3Ccircle cx='36.8' cy='16.0' r='2.4' fill='%23c23a44'/%3E%3Ccircle cx='43.2' cy='16.0' r='2.4' fill='%23a12a33'/%3E%3C/svg%3E") left bottom/96px 36px repeat-x;pointer-events:none}
+.gb-snow{position:absolute;inset:-40px 0 0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90px 80px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 150px 20px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 210px 110px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 260px 60px,#fff 50%,transparent 51%);background-size:300px 140px;animation:gbSnow 14s linear infinite}
+@keyframes gbSnow{to{background-position:0 140px}}
+.gb-hero-in{position:relative;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.gb-kicker{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#d8b57a}
+.gb-kicker svg{width:14px;height:14px;fill:none;stroke:#d8b57a;stroke-width:1.6;stroke-linecap:round}
+.gb-hero h1{margin:14px 0 14px;font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.4vw,68px);line-height:1.02;letter-spacing:-.02em;color:#fffaf0}
+.gb-hero p{margin:0 0 24px;max-width:46ch;font-size:16px;line-height:1.6;color:#e4ddcd}
+.gb-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.gb-hero-link{color:#f5efe3;font-size:14px;text-underline-offset:4px}
+.gb-hero-pic{display:grid;place-items:center}
+.gb-hero-pic img{width:100%;height:auto;max-height:440px;object-fit:cover;border-radius:22px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.gb-hero-pic svg{width:min(100%,420px);height:auto}
+.gb-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border:0;border-radius:999px;background:#183127;color:#fff;font:inherit;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background-color .2s ease,transform .2s ease}
+.gb-btn:hover{background:#2a4a3b}
+.gb-btn--gold{background:#d8b57a;color:#183127}
+.gb-btn--gold:hover{background:#e6c78f}
+.gb-btn:disabled{opacity:.45;cursor:not-allowed}
+.gb-soon{max-width:640px;margin:32px auto;padding:22px 20px;text-align:center;border:1px dashed #b49366;border-radius:18px;background:#fbf7ef}
 .gb-soon p{margin:0 0 14px;color:#4f5c55}
-.gb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 48px}
+.gb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;max-width:1240px;margin:0 auto;padding:36px max(5vw,16px) 56px;scroll-margin-top:90px}
 .gb-wrap[hidden]{display:none}
-.gb-steps{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:#24352b}
-.gb-steps b{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:6px;border-radius:50%;background:var(--forest,#183127);color:#fff;font-size:11px}
+.gb-steps{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gb-steps li{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#f4ece0;font-size:13px;color:#24352b}
+.gb-steps b{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9c98e,#b8914f);color:#183127;font-size:13px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
 .gb-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .gb-filters button{min-height:36px;padding:0 14px;border:1px solid #cfd8cf;border-radius:999px;background:#fff;color:#24352b;font:inherit;font-size:13px;cursor:pointer}
-.gb-filters button.is-on{background:var(--forest,#183127);border-color:var(--forest,#183127);color:#fff}
+.gb-filters button.is-on{background:#183127;border-color:#183127;color:#fff}
 .gb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
-.gb-card{display:flex;flex-direction:column;border:1px solid #dde4da;border-radius:16px;background:#fff;overflow:hidden}
+.gb-card{position:relative;display:flex;flex-direction:column;border:1px solid #dde4da;border-radius:16px;background:#fff;overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
 .gb-card[hidden]{display:none}
-.gb-card.is-in{border-color:var(--forest,#183127);box-shadow:inset 0 0 0 1px var(--forest,#183127)}
+.gb-card.is-in{border-color:#b3313b;box-shadow:inset 0 0 0 1px #b3313b}
+.gb-tag{position:absolute;top:10px;left:10px;z-index:1;display:none;padding:4px 10px;border-radius:999px;background:#b3313b;color:#fff;font-size:11px;font-weight:600}
+.gb-card.is-in .gb-tag{display:block}
 .gb-pic{display:block;aspect-ratio:1/1;background:#fff}
 .gb-pic img{width:100%;height:100%;object-fit:cover;display:block}
 .gb-txt{padding:10px 12px 4px;display:flex;flex-direction:column;gap:2px;flex:1}
 .gb-name{font-family:var(--serif);font-size:16px;line-height:1.2;color:#24352b;text-decoration:none}
 .gb-name:hover{text-decoration:underline}
 .gb-price{font-size:13px;font-weight:600;color:#24352b}
+.gb-price s{font-weight:400;color:#7b857f;margin-right:2px}
 .gb-qty{display:flex;align-items:center;gap:8px;padding:8px 12px 12px}
-.gb-qty button{min-height:38px;border:1px solid var(--forest,#183127);border-radius:999px;background:#fff;color:var(--forest,#183127);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.gb-qty button{min-height:38px;border:1px solid #183127;border-radius:999px;background:#fff;color:#183127;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .gb-plus{flex:1}
 .gb-minus{width:38px;flex:none}
 .gb-plus:disabled{opacity:.45;cursor:not-allowed}
-.gb-card.is-in .gb-plus{flex:none;width:38px;background:var(--forest,#183127);color:#fff}
+.gb-card.is-in .gb-plus{flex:none;width:38px;background:#183127;color:#fff}
 .gb-n{min-width:20px;text-align:center;font-weight:600}
-.gb-box{position:sticky;top:96px;border:1px solid #dde4da;border-radius:20px;background:#fbfaf6;padding:18px}
-.gb-box h2{margin:0 0 10px;font-family:var(--serif);font-weight:400;font-size:24px}
-.gb-empty{margin:0 0 12px;font-size:13px;color:#68746e}
-.gb-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;font-size:13px}
+.gb-box{position:sticky;top:96px;padding-top:26px}
+.gb-bow{position:absolute;top:0;left:50%;width:96px;height:48px;transform:translateX(-50%);z-index:2}
+.gb-box-in{position:relative;border-radius:20px;padding:30px 20px 20px;background:#e9dcc4 linear-gradient(90deg,transparent calc(50% - 9px),#c23a44 calc(50% - 9px),#c23a44 calc(50% + 9px),transparent calc(50% + 9px)) top/100% 22px no-repeat;box-shadow:0 10px 26px rgba(24,49,39,.12)}
+.gb-box h2{margin:0 0 10px;font-family:var(--serif);font-weight:400;font-size:26px;color:#3b2a16}
+.gb-empty{margin:0 0 12px;font-size:13px;color:#6b5a42}
+.gb-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;font-size:13px;color:#2c2216}
 .gb-list li{display:flex;justify-content:space-between;gap:10px}
 .gb-list li span:last-child{white-space:nowrap;font-weight:600}
-.gb-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #e3e8e1;font-size:13px}
+.gb-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(59,42,22,.18);font-size:13px;color:#2c2216}
 .gb-line[hidden]{display:none}
 .gb-total{font-size:15px}
-.gb-add{width:100%;margin-top:10px}
-.gb-add:disabled{opacity:.5;cursor:not-allowed}
-.gb-small{margin:10px 0 0;font-size:11.5px;color:#68746e;line-height:1.45}
+.gb-add{width:100%;margin-top:10px;background:#b3313b}
+.gb-add:hover{background:#c23a44}
+.gb-small{margin:10px 0 0;font-size:11.5px;color:#6b5a42;line-height:1.45}
 .gb-bar{display:none}
-.gb-sets{max-width:1240px;margin:0 auto;padding:12px max(5vw,16px) 56px;border-top:1px solid #e3e8e1}
-.gb-sets-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin:28px 0 18px}
-.gb-sets-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(26px,3vw,34px)}
+.gb-sets[hidden]{display:none}
+.gb-sets{background:#f4ece0;padding:clamp(36px,5vw,64px) max(5vw,16px)}
+.gb-sets-in{max-width:1240px;margin:0 auto}
+.gb-sets-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin:0 0 22px}
+.gb-sets-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.2vw,38px);color:#183127}
 .gb-sets-head p{margin:0;max-width:52ch;color:#4f5c55;font-size:14px}
+.gb-set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.gb-set{display:flex;flex-direction:column;border-radius:18px;background:#fff;overflow:hidden;border:1px solid #e6dccb}
+.gb-set-pic{display:block;aspect-ratio:1/1}
+.gb-set-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.gb-set-txt{padding:12px 14px 6px;display:flex;flex-direction:column;gap:3px;flex:1}
+.gb-set-tag{font-size:12.5px;color:#68746e;line-height:1.35}
+.gb-set .gb-price{margin-top:4px}
+.gb-set-btn{margin:8px 14px 0}
+.gb-set-note{display:block;padding:8px 14px 14px;text-align:center;font-size:11.5px;color:#8a6630}
+@media(prefers-reduced-motion:reduce){.gb-snow{animation:none}}
 @media(max-width:900px){
+  .gb-hero-in{grid-template-columns:1fr}
+  .gb-hero-pic{order:-1}
   .gb-wrap{grid-template-columns:1fr}
-  .gb-box{position:static}
-  .gb-bar:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #dde4da;box-shadow:0 -6px 18px rgba(24,49,39,.08);font-size:13px}
+  .gb-box{position:relative;top:auto}
+  .gb-hero-pic svg{width:min(70%,300px)}
+  .gb-hero-pic img{max-height:320px}
+  .gb-bar:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:3px solid #c23a44;box-shadow:0 -6px 18px rgba(24,49,39,.08);font-size:13px}
   .gb-bar strong{margin-right:auto}
-  .gb-bar .btn{min-height:40px;padding:0 16px}
+  .gb-bar .gb-btn{min-height:40px;padding:0 16px}
 }
-@media(max-width:600px){.gb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gb-name{font-size:15px}}
+@media(max-width:600px){.gb-steps{grid-template-columns:1fr}.gb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gb-name{font-size:15px}.gb-set-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gb-set-btn{margin:8px 10px 0;padding:0 10px;font-size:11px}}
 {%- endstyle -%}
 
 <script>
 (function(){
 function init(){
   var wrap = document.querySelector('[data-gb-builder]');
-  if(!wrap || !window.OS || !window.OS.giftBox) return;
+  if(!wrap || !window.OS || !window.OS.giftBoxes) return;
   if(wrap.hidden && location.hash === '#preview'){
-    wrap.hidden = false;
+    document.querySelectorAll('[data-gb-only]').forEach(function(el){ el.hidden = false; });
     var soon = document.querySelector('[data-gb-soon]'); if(soon) soon.hidden = true;
   }
   var box = document.getElementById('gbBox');
-  var MAX = parseInt(box.dataset.max || '6', 10) || 6;
   var picked = {}; // variant id -> {n, cents, name}
   var order = [];
   function money(c){ var s = (c / 100).toFixed(2); return '£' + s.replace(/\.00$/, ''); }
   function count(){ return order.reduce(function(t, id){ return t + picked[id].n; }, 0); }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+  function boxWords(gs){
+    if(gs.length === 1) return 'Kraft gift box, ' + gs[0].name.toLowerCase();
+    return gs.length + ' kraft gift boxes (' + gs.map(function(g){ return g.name.toLowerCase(); }).join(' + ') + ')';
+  }
   function render(){
-    var n = count(), sum = 0, g = n ? window.OS.giftBox(box, n) : null;
-    var list = box.querySelector('[data-gb-list]');
-    list.innerHTML = order.map(function(id){
+    var n = count(), sum = 0, gs = n ? window.OS.giftBoxes(box, n) : [];
+    var gCents = gs.reduce(function(t, g){ return t + g.cents; }, 0);
+    box.querySelector('[data-gb-list]').innerHTML = order.map(function(id){
       var it = picked[id]; sum += it.cents * it.n;
       return '<li><span>' + (it.n > 1 ? it.n + ' × ' : '') + esc(it.name) + '</span><span>' + money(it.cents * it.n) + '</span></li>';
     }).join('');
     box.querySelector('[data-gb-empty]').hidden = n > 0;
     var bl = box.querySelector('[data-gb-boxline]');
-    bl.hidden = !g;
-    if(g){
-      box.querySelector('[data-gb-size]').textContent = g.name.toLowerCase();
-      box.querySelector('[data-gb-boxprice]').textContent = g.cents ? money(g.cents) : 'Free';
-      sum += g.cents;
+    bl.hidden = !gs.length;
+    if(gs.length){
+      box.querySelector('[data-gb-size]').textContent = boxWords(gs);
+      box.querySelector('[data-gb-boxprice]').textContent = gCents ? money(gCents) : 'Free';
+      sum += gCents;
     }
     box.querySelector('[data-gb-total]').textContent = money(sum);
-    box.querySelector('[data-gb-add]').disabled = !n || !g;
+    box.querySelector('[data-gb-add]').disabled = !n || !gs.length;
     var bar = document.querySelector('[data-gb-bar]');
     if(bar){
       bar.hidden = !n;
@@ -202,7 +327,7 @@ function init(){
       c.querySelector('[data-gb-dec]').hidden = !k;
       var nEl = c.querySelector('[data-gb-n]'); nEl.hidden = !k; nEl.textContent = k;
       var inc = c.querySelector('[data-gb-inc]');
-      if(!inc.disabled || inc.textContent !== 'Sold out') inc.textContent = k ? '+' : 'Add';
+      if(!inc.disabled) inc.textContent = k ? '+' : 'Add';
     });
   }
   wrap.addEventListener('click', function(e){
@@ -220,7 +345,6 @@ function init(){
     if(!card) return;
     var id = card.dataset.variant;
     if(b.hasAttribute('data-gb-inc')){
-      if(count() >= MAX){ window.OS.notify('Our largest gift box holds ' + MAX + ' products.'); return; }
       if(!picked[id]){ picked[id] = {n: 0, cents: parseInt(card.dataset.cents, 10) || 0, name: card.dataset.name}; order.push(id); }
       picked[id].n++;
     } else if(b.hasAttribute('data-gb-dec') && picked[id]){
@@ -230,8 +354,8 @@ function init(){
     render();
   });
   box.querySelector('[data-gb-add]').addEventListener('click', function(){
-    var n = count(), g = window.OS.giftBox(box, n);
-    if(!n || !g) return;
+    var n = count(), gs = window.OS.giftBoxes(box, n);
+    if(!n || !gs.length) return;
     var code = 'GB-' + Date.now().toString(36).slice(-5).toUpperCase();
     var ids = [], props = {}, inside = [];
     order.forEach(function(id){
@@ -239,9 +363,23 @@ function init(){
       props[id] = {'Gift bundle': code};
       inside.push((picked[id].n > 1 ? picked[id].n + ' × ' : '') + picked[id].name);
     });
-    ids.push(g.id);
-    props[g.id] = {'Gift bundle': code, 'Contains': inside.join(', ')};
+    gs.forEach(function(g){ ids.push(g.id); });
+    gs.forEach(function(g){ props[g.id] = {'Gift bundle': code, 'Contains': inside.join(', ') + (gs.length > 1 ? ' (shared across ' + gs.length + ' boxes)' : '')}; });
     window.OS.addToBag(ids.join(','), 'Your gift bundle', this, props);
+  });
+  // ready-made sets: add the set with its gift box, or show the box it comes in
+  document.querySelectorAll('[data-gb-setnote]').forEach(function(el){
+    var gs = window.OS.giftBoxes(box, parseInt(el.dataset.items || '1', 10) || 1);
+    var c = gs.reduce(function(t, g){ return t + g.cents; }, 0);
+    el.textContent = 'Comes in a kraft gift box' + (c ? ' (+' + money(c) + ')' : '');
+  });
+  document.querySelectorAll('[data-gb-set]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var gs = window.OS.giftBoxes(box, parseInt(btn.dataset.items || '1', 10) || 1);
+      var ids = [btn.dataset.variant], props = {};
+      gs.forEach(function(g){ ids.push(g.id); props[g.id] = {'Gift box for': btn.dataset.name}; });
+      window.OS.addToBag(ids.join(','), btn.dataset.name + ' + gift box', btn, props);
+    });
   });
   render();
 }
@@ -254,6 +392,8 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 {
   "name": "Make your own bundle",
   "settings": [
+    { "type": "image_picker", "id": "hero_image", "label": "Hero photo", "info": "e.g. a kraft gift box with products. Shown beside the title; without one, a drawn gift box is shown." },
+    { "type": "text", "id": "hero_alt", "label": "Hero photo description", "default": "Original Skinn products packed in a kraft gift box" },
     { "type": "text", "id": "kicker", "label": "Small line above the title", "default": "Christmas gifting" },
     { "type": "textarea", "id": "intro", "label": "Intro", "default": "Pick the products you love and we'll pack them in a natural kraft gift box, ready to give." },
     { "type": "text", "id": "coming_soon", "label": "Message while gift boxes are switched off", "default": "Our gift boxes are coming soon. In the meantime, every gift set is ready to give." },
@@ -261,7 +401,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     { "type": "header", "content": "Ready-made sets" },
     { "type": "text", "id": "sets_collection", "label": "Collection handle", "default": "bundles" },
     { "type": "text", "id": "sets_heading", "label": "Heading", "default": "Prefer a ready-made set?" },
-    { "type": "textarea", "id": "sets_text", "label": "Text", "default": "Every set can come in a gift box too: tick \"Add a gift box\" on its page." }
+    { "type": "textarea", "id": "sets_text", "label": "Text", "default": "Every set below comes packed in a kraft gift box, ready to give." }
   ]
 }
 {% endschema %}
