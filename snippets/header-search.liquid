@@ -143,7 +143,7 @@
               all = all.concat(batch);
               if (batch.length < 250) break;
             }
-            return all.map((p) => {
+            return all.filter((p) => p.product_type !== 'Gift Box').map((p) => {
               const prices = (p.variants || []).map((v) => Number(v.price)).filter((x) => isFinite(x));
               const min = prices.length ? Math.min.apply(null, prices) : 0;
               const max = prices.length ? Math.max.apply(null, prices) : 0;

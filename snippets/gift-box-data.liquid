@@ -1,0 +1,24 @@
+{%- comment -%}
+  Data attributes for the gift box sizes, read by window.OS.giftBox in assets/theme.js.
+  The box product's options must be in the order Small, Medium, Large, Extra large; how many
+  products each holds comes from Theme settings > Gift box. A size that is sold out is skipped.
+  Params: gb (the gift box product)
+{%- endcomment -%}
+{%- liquid
+  assign caps = settings.gift_small_max | append: ',' | append: settings.gift_medium_max | append: ',' | append: settings.gift_large_max | append: ',' | append: settings.gift_xl_max | split: ','
+  assign ids = ''
+  assign cents = ''
+  assign names = ''
+  assign maxes = ''
+  for gv in gb.variants limit: 4
+    assign cap = caps[forloop.index0] | plus: 0
+    unless gv.available
+      assign cap = -1
+    endunless
+    assign ids = ids | append: gv.id | append: ','
+    assign cents = cents | append: gv.price | append: ','
+    assign names = names | append: gv.title | append: '|'
+    assign maxes = maxes | append: cap | append: ','
+  endfor
+-%}
+{{ ' ' }}data-gb-variants="{{ ids }}" data-gb-cents="{{ cents }}" data-gb-names="{{ names | escape }}" data-gb-max="{{ maxes }}"

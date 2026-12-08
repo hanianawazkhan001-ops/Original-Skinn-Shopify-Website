@@ -95,5 +95,81 @@
         "default": "Stocking filler"
       }
     ]
+  },
+  {
+    "name": "Gift box",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Kraft gift boxes: a \"Make your own bundle\" tab in the menu (its page is Pages > Make your own gift bundle), and an \"Add a gift box\" tick box on every product and set page. The box size is chosen from how many products it holds. Set the box prices on the Gift Box product (Products > Christmas Gift Box) before switching this on."
+      },
+      {
+        "type": "checkbox",
+        "id": "gift_box_on",
+        "label": "Offer gift boxes",
+        "default": false,
+        "info": "Off: the menu tab and tick boxes are hidden, and the Make your own bundle page says gift boxes are coming soon. Preview the page with #preview at the end of its address."
+      },
+      {
+        "type": "text",
+        "id": "gift_box_handle",
+        "label": "Gift box product (handle)",
+        "default": "gift-box",
+        "info": "Its sizes must be in this order: Small, Medium, Large, Extra large."
+      },
+      {
+        "type": "text",
+        "id": "gift_box_label",
+        "label": "Tick box text",
+        "default": "Add a gift box"
+      },
+      {
+        "type": "text",
+        "id": "gift_box_note",
+        "label": "Small text under it",
+        "default": "Packed in a natural kraft gift box, ready to give."
+      },
+      {
+        "type": "text",
+        "id": "gift_menu_label",
+        "label": "Menu tab",
+        "default": "Make your own bundle"
+      },
+      {
+        "type": "text",
+        "id": "gift_page_url",
+        "label": "Make your own bundle page address",
+        "default": "/pages/make-your-own-bundle"
+      },
+      {
+        "type": "header",
+        "content": "How many products fit each box"
+      },
+      {
+        "type": "number",
+        "id": "gift_small_max",
+        "label": "Small (16.5 cm) holds up to",
+        "default": 1
+      },
+      {
+        "type": "number",
+        "id": "gift_medium_max",
+        "label": "Medium (19.2 cm) holds up to",
+        "default": 2
+      },
+      {
+        "type": "number",
+        "id": "gift_large_max",
+        "label": "Large (24.3 cm) holds up to",
+        "default": 4
+      },
+      {
+        "type": "number",
+        "id": "gift_xl_max",
+        "label": "Extra large (29 cm) holds up to",
+        "default": 6,
+        "info": "Also the most products a customer can put in one Make your own bundle."
+      }
+    ]
   }
 ]

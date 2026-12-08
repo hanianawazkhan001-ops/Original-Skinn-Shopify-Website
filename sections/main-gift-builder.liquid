@@ -1,0 +1,267 @@
+{%- comment -%}
+  "Make your own gift bundle" page (template page.make-your-own). The customer picks any single
+  products; they go in the bag together with a kraft gift box whose size follows how many products
+  were picked (Theme settings > Gift box). No bundle discount: each product keeps its own price.
+  Every line gets a "Gift bundle" note with the same code, and the box lists what goes inside it,
+  so the order shows what to pack together. Ready-made sets are suggested underneath.
+  While "Offer gift boxes" is off, the page says gift boxes are coming soon; add #preview to the
+  page address to see the builder anyway.
+{%- endcomment -%}
+{%- liquid
+  assign gb = all_products[settings.gift_box_handle]
+  if gb == blank or gb.available == false
+    assign gb = nil
+  endif
+  assign on = false
+  if settings.gift_box_on and gb != blank
+    assign on = true
+  endif
+  assign src = collections[section.settings.source]
+  assign sets = collections[section.settings.sets_collection]
+  assign xl = settings.gift_xl_max | default: 6
+-%}
+{%- render 'page-hero', style: 'faq', kicker: section.settings.kicker, heading: page.title, text: section.settings.intro -%}
+
+{%- unless on -%}
+<section class="gb-soon" data-gb-soon>
+  <p>{{ section.settings.coming_soon }}</p>
+  <a class="btn primary" href="{{ routes.collections_url }}/bundles">See our gift sets</a>
+</section>
+{%- endunless -%}
+
+<section class="gb-wrap" data-gb-builder{% unless on %} hidden{% endunless %}>
+  <div class="gb-main">
+    <ol class="gb-steps">
+      <li><b>1</b> Pick up to {{ xl }} products</li>
+      <li><b>2</b> We choose the right gift box</li>
+      <li><b>3</b> It arrives packed, ready to give</li>
+    </ol>
+    <div class="gb-filters" role="group" aria-label="Show products from">
+      <button type="button" class="is-on" data-gb-filter="">All</button>
+      <button type="button" data-gb-filter="face">Face</button>
+      <button type="button" data-gb-filter="body">Body</button>
+      <button type="button" data-gb-filter="bath">Bath &amp; shower</button>
+      <button type="button" data-gb-filter="hair baby hand">Hair, hands &amp; baby</button>
+      <button type="button" data-gb-filter="aroma">Aromatherapy</button>
+      <button type="button" data-gb-filter="home">Home fragrance</button>
+    </div>
+    <div class="gb-grid">
+    {%- if src != blank -%}
+    {%- paginate src.products by 100 -%}
+    {%- for p in src.products -%}
+      {%- if p.tags contains 'bundle' or p.type == 'Gift Box' -%}{%- continue -%}{%- endif -%}
+      {%- assign pv = p.selected_or_first_available_variant -%}
+      {%- capture pkeys -%}{% render 'product-cats', product: p, mode: 'keys' %}{%- endcapture -%}
+      {%- capture pname -%}{% render 'product-name', product: p, part: 'card' %}{%- endcapture -%}
+      {%- assign pname = pname | strip -%}
+      {%- assign psize = '' -%}
+      {%- if p.variants.size > 1 -%}{%- assign psize = pv.title | downcase | remove: ' ' | replace: 'ml', ' ml' -%}{%- endif -%}
+      <article class="gb-card" data-cat=" {{ pkeys | strip }} " data-variant="{{ pv.id }}" data-cents="{{ pv.price }}" data-name="{{ pname | escape }}{% if psize != blank %} ({{ psize }}){% endif %}">
+        <a class="gb-pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% if p.featured_image != blank %}<img loading="lazy" alt="" src="{{ p.featured_image | image_url: width: 400 }}" width="200" height="200">{% endif %}</a>
+        <div class="gb-txt">
+          <a class="gb-name" href="{{ p.url }}">{{ pname }}</a>
+          <span class="gb-price">{{ pv.price | money_without_trailing_zeros }}{% if psize != blank %} · {{ psize }}{% endif %}</span>
+        </div>
+        <div class="gb-qty">
+          <button type="button" class="gb-minus" data-gb-dec aria-label="Remove one {{ pname | escape }}" hidden>&minus;</button>
+          <span class="gb-n" data-gb-n hidden>0</span>
+          <button type="button" class="gb-plus" data-gb-inc aria-label="Add {{ pname | escape }} to your bundle"{% unless pv.available %} disabled{% endunless %}>{% if pv.available %}Add{% else %}Sold out{% endif %}</button>
+        </div>
+      </article>
+    {%- endfor -%}
+    {%- endpaginate -%}
+    {%- endif -%}
+    </div>
+  </div>
+
+  <aside class="gb-box" id="gbBox" aria-live="polite"{% if gb != blank %}{% render 'gift-box-data', gb: gb %}{% endif %} data-max="{{ xl }}">
+    <h2>Your gift bundle</h2>
+    <p class="gb-empty" data-gb-empty>Add products to start your bundle.</p>
+    <ul class="gb-list" data-gb-list></ul>
+    <div class="gb-line gb-boxline" data-gb-boxline hidden><span>Kraft gift box, <b data-gb-size></b></span><span data-gb-boxprice></span></div>
+    <div class="gb-line gb-total"><span>Total</span><strong data-gb-total>£0</strong></div>
+    <button type="button" class="btn primary gb-add" data-gb-add disabled>Add bundle to bag</button>
+    <p class="gb-small">Up to {{ xl }} products in one box. Each product keeps its usual price. Free UK delivery on every order.</p>
+  </aside>
+</section>
+
+<div class="gb-bar" data-gb-bar hidden>
+  <span data-gb-barcount>0 products</span>
+  <strong data-gb-bartotal>£0</strong>
+  <a class="btn primary" href="#gbBox">View bundle</a>
+</div>
+
+{%- if sets != blank and sets.products.size > 0 -%}
+<section class="gb-sets">
+  <div class="gb-sets-head">
+    <h2>{{ section.settings.sets_heading }}</h2>
+    <p>{{ section.settings.sets_text }}</p>
+  </div>
+  <div class="shop-grid">
+    {%- for p in sets.products limit: 12 -%}{%- render 'shop-card', product: p, plain: true -%}{%- endfor -%}
+  </div>
+</section>
+{%- endif -%}
+
+{%- style -%}
+.gb-soon{max-width:640px;margin:8px auto 40px;padding:22px 20px;text-align:center;border:1px dashed #b49366;border-radius:18px;background:#fbf7ef}
+.gb-soon p{margin:0 0 14px;color:#4f5c55}
+.gb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 48px}
+.gb-wrap[hidden]{display:none}
+.gb-steps{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:#24352b}
+.gb-steps b{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:6px;border-radius:50%;background:var(--forest,#183127);color:#fff;font-size:11px}
+.gb-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.gb-filters button{min-height:36px;padding:0 14px;border:1px solid #cfd8cf;border-radius:999px;background:#fff;color:#24352b;font:inherit;font-size:13px;cursor:pointer}
+.gb-filters button.is-on{background:var(--forest,#183127);border-color:var(--forest,#183127);color:#fff}
+.gb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.gb-card{display:flex;flex-direction:column;border:1px solid #dde4da;border-radius:16px;background:#fff;overflow:hidden}
+.gb-card[hidden]{display:none}
+.gb-card.is-in{border-color:var(--forest,#183127);box-shadow:inset 0 0 0 1px var(--forest,#183127)}
+.gb-pic{display:block;aspect-ratio:1/1;background:#fff}
+.gb-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.gb-txt{padding:10px 12px 4px;display:flex;flex-direction:column;gap:2px;flex:1}
+.gb-name{font-family:var(--serif);font-size:16px;line-height:1.2;color:#24352b;text-decoration:none}
+.gb-name:hover{text-decoration:underline}
+.gb-price{font-size:13px;font-weight:600;color:#24352b}
+.gb-qty{display:flex;align-items:center;gap:8px;padding:8px 12px 12px}
+.gb-qty button{min-height:38px;border:1px solid var(--forest,#183127);border-radius:999px;background:#fff;color:var(--forest,#183127);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.gb-plus{flex:1}
+.gb-minus{width:38px;flex:none}
+.gb-plus:disabled{opacity:.45;cursor:not-allowed}
+.gb-card.is-in .gb-plus{flex:none;width:38px;background:var(--forest,#183127);color:#fff}
+.gb-n{min-width:20px;text-align:center;font-weight:600}
+.gb-box{position:sticky;top:96px;border:1px solid #dde4da;border-radius:20px;background:#fbfaf6;padding:18px}
+.gb-box h2{margin:0 0 10px;font-family:var(--serif);font-weight:400;font-size:24px}
+.gb-empty{margin:0 0 12px;font-size:13px;color:#68746e}
+.gb-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;font-size:13px}
+.gb-list li{display:flex;justify-content:space-between;gap:10px}
+.gb-list li span:last-child{white-space:nowrap;font-weight:600}
+.gb-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #e3e8e1;font-size:13px}
+.gb-line[hidden]{display:none}
+.gb-total{font-size:15px}
+.gb-add{width:100%;margin-top:10px}
+.gb-add:disabled{opacity:.5;cursor:not-allowed}
+.gb-small{margin:10px 0 0;font-size:11.5px;color:#68746e;line-height:1.45}
+.gb-bar{display:none}
+.gb-sets{max-width:1240px;margin:0 auto;padding:12px max(5vw,16px) 56px;border-top:1px solid #e3e8e1}
+.gb-sets-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin:28px 0 18px}
+.gb-sets-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(26px,3vw,34px)}
+.gb-sets-head p{margin:0;max-width:52ch;color:#4f5c55;font-size:14px}
+@media(max-width:900px){
+  .gb-wrap{grid-template-columns:1fr}
+  .gb-box{position:static}
+  .gb-bar:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #dde4da;box-shadow:0 -6px 18px rgba(24,49,39,.08);font-size:13px}
+  .gb-bar strong{margin-right:auto}
+  .gb-bar .btn{min-height:40px;padding:0 16px}
+}
+@media(max-width:600px){.gb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gb-name{font-size:15px}}
+{%- endstyle -%}
+
+<script>
+(function(){
+function init(){
+  var wrap = document.querySelector('[data-gb-builder]');
+  if(!wrap || !window.OS || !window.OS.giftBox) return;
+  if(wrap.hidden && location.hash === '#preview'){
+    wrap.hidden = false;
+    var soon = document.querySelector('[data-gb-soon]'); if(soon) soon.hidden = true;
+  }
+  var box = document.getElementById('gbBox');
+  var MAX = parseInt(box.dataset.max || '6', 10) || 6;
+  var picked = {}; // variant id -> {n, cents, name}
+  var order = [];
+  function money(c){ var s = (c / 100).toFixed(2); return '£' + s.replace(/\.00$/, ''); }
+  function count(){ return order.reduce(function(t, id){ return t + picked[id].n; }, 0); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+  function render(){
+    var n = count(), sum = 0, g = n ? window.OS.giftBox(box, n) : null;
+    var list = box.querySelector('[data-gb-list]');
+    list.innerHTML = order.map(function(id){
+      var it = picked[id]; sum += it.cents * it.n;
+      return '<li><span>' + (it.n > 1 ? it.n + ' × ' : '') + esc(it.name) + '</span><span>' + money(it.cents * it.n) + '</span></li>';
+    }).join('');
+    box.querySelector('[data-gb-empty]').hidden = n > 0;
+    var bl = box.querySelector('[data-gb-boxline]');
+    bl.hidden = !g;
+    if(g){
+      box.querySelector('[data-gb-size]').textContent = g.name.toLowerCase();
+      box.querySelector('[data-gb-boxprice]').textContent = g.cents ? money(g.cents) : 'Free';
+      sum += g.cents;
+    }
+    box.querySelector('[data-gb-total]').textContent = money(sum);
+    box.querySelector('[data-gb-add]').disabled = !n || !g;
+    var bar = document.querySelector('[data-gb-bar]');
+    if(bar){
+      bar.hidden = !n;
+      bar.querySelector('[data-gb-barcount]').textContent = n + (n === 1 ? ' product' : ' products');
+      bar.querySelector('[data-gb-bartotal]').textContent = money(sum);
+    }
+    wrap.querySelectorAll('.gb-card').forEach(function(c){
+      var it = picked[c.dataset.variant], k = it ? it.n : 0;
+      c.classList.toggle('is-in', k > 0);
+      c.querySelector('[data-gb-dec]').hidden = !k;
+      var nEl = c.querySelector('[data-gb-n]'); nEl.hidden = !k; nEl.textContent = k;
+      var inc = c.querySelector('[data-gb-inc]');
+      if(!inc.disabled || inc.textContent !== 'Sold out') inc.textContent = k ? '+' : 'Add';
+    });
+  }
+  wrap.addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if(!b) return;
+    if(b.hasAttribute('data-gb-filter')){
+      var keys = b.dataset.gbFilter.split(' ').filter(Boolean);
+      wrap.querySelectorAll('[data-gb-filter]').forEach(function(x){ x.classList.toggle('is-on', x === b); });
+      wrap.querySelectorAll('.gb-card').forEach(function(c){
+        c.hidden = keys.length > 0 && !keys.some(function(k){ return c.dataset.cat.indexOf(' ' + k + ' ') > -1; });
+      });
+      return;
+    }
+    var card = b.closest('.gb-card');
+    if(!card) return;
+    var id = card.dataset.variant;
+    if(b.hasAttribute('data-gb-inc')){
+      if(count() >= MAX){ window.OS.notify('Our largest gift box holds ' + MAX + ' products.'); return; }
+      if(!picked[id]){ picked[id] = {n: 0, cents: parseInt(card.dataset.cents, 10) || 0, name: card.dataset.name}; order.push(id); }
+      picked[id].n++;
+    } else if(b.hasAttribute('data-gb-dec') && picked[id]){
+      picked[id].n--;
+      if(picked[id].n <= 0){ delete picked[id]; order = order.filter(function(x){ return x !== id; }); }
+    }
+    render();
+  });
+  box.querySelector('[data-gb-add]').addEventListener('click', function(){
+    var n = count(), g = window.OS.giftBox(box, n);
+    if(!n || !g) return;
+    var code = 'GB-' + Date.now().toString(36).slice(-5).toUpperCase();
+    var ids = [], props = {}, inside = [];
+    order.forEach(function(id){
+      for(var i = 0; i < picked[id].n; i++) ids.push(id);
+      props[id] = {'Gift bundle': code};
+      inside.push((picked[id].n > 1 ? picked[id].n + ' × ' : '') + picked[id].name);
+    });
+    ids.push(g.id);
+    props[g.id] = {'Gift bundle': code, 'Contains': inside.join(', ')};
+    window.OS.addToBag(ids.join(','), 'Your gift bundle', this, props);
+  });
+  render();
+}
+// assets/theme.js (window.OS) loads deferred, so start once the page has loaded
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Make your own bundle",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small line above the title", "default": "Christmas gifting" },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Pick the products you love and we'll pack them in a natural kraft gift box, ready to give." },
+    { "type": "text", "id": "coming_soon", "label": "Message while gift boxes are switched off", "default": "Our gift boxes are coming soon. In the meantime, every gift set is ready to give." },
+    { "type": "text", "id": "source", "label": "Products to choose from (collection handle)", "default": "all", "info": "Sets (tagged bundle) and the gift box itself are left out." },
+    { "type": "header", "content": "Ready-made sets" },
+    { "type": "text", "id": "sets_collection", "label": "Collection handle", "default": "bundles" },
+    { "type": "text", "id": "sets_heading", "label": "Heading", "default": "Prefer a ready-made set?" },
+    { "type": "textarea", "id": "sets_text", "label": "Text", "default": "Every set can come in a gift box too: tick \"Add a gift box\" on its page." }
+  ]
+}
+{% endschema %}

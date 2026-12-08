@@ -167,6 +167,31 @@
       assign addon = nil
     endunless
   endif
+
+  # gift box tick box (Theme settings > Gift box). Its size comes from how many products the
+  # option holds: the option's "Items in the set" field, else the set's choices or its includes list, else 1.
+  assign gb = nil
+  if settings.gift_box_on and product.type != 'Gift Box'
+    assign gb = all_products[settings.gift_box_handle]
+    if gb == blank or gb.available == false
+      assign gb = nil
+    endif
+  endif
+  assign gb_items = 1
+  assign gb_slots = 0
+  for i in (1..6)
+    assign gk = 'bundle_choice_' | append: i
+    assign glist = product.metafields.custom[gk].value
+    if glist != blank and glist.size > 0
+      assign gb_slots = gb_slots | plus: 1
+    endif
+  endfor
+  assign gb_inc = product.metafields.custom.includes.value
+  if gb_slots > 0
+    assign gb_items = gb_slots
+  elsif gb_inc != blank and gb_inc.size > 0
+    assign gb_items = gb_inc.size
+  endif
 -%}
 <nav aria-label="Breadcrumb" class="product-breadcrumbs">
 <a href="{{ routes.root_url }}">Home</a>
@@ -222,7 +247,7 @@
 <div class="product-benefits" id="pdBenefits">{% for b in benefit_list %}{% if b != blank %}<div><span>✓</span> {{ b | escape }}</div>{% endif %}{% endfor %}</div>
 {% render 'bundle-choices', product: product, mode: 'picker' %}
 <div class="pd-sizes" id="pdSizes" role="group" aria-label="{{ product.options.first | default: 'Size' | escape }}"{% if product.variants.size < 2 %} hidden{% endif %}>
-{%- if product.variants.size > 1 -%}{%- for vv in product.variants -%}<button type="button" class="pd-size{% if vv.id == v.id %} active{% endif %}" data-variant="{{ vv.id }}" data-price="{{ vv.price | money }}" data-cents="{{ vv.price }}" data-size="{{ vv.title | escape }}"{% if vv.featured_image %} data-img="{{ vv.featured_image | image_url: width: 1400 }}"{% endif %}{% unless vv.available %} disabled{% endunless %}>{{ vv.title }}</button>{%- endfor -%}{%- endif -%}
+{%- if product.variants.size > 1 -%}{%- for vv in product.variants -%}<button type="button" class="pd-size{% if vv.id == v.id %} active{% endif %}" data-variant="{{ vv.id }}" data-price="{{ vv.price | money }}" data-cents="{{ vv.price }}" data-size="{{ vv.title | escape }}" data-items="{{ vv.metafields.custom.item_count.value | default: gb_items }}"{% if vv.featured_image %} data-img="{{ vv.featured_image | image_url: width: 1400 }}"{% endif %}{% unless vv.available %} disabled{% endunless %}>{{ vv.title }}</button>{%- endfor -%}{%- endif -%}
 </div>
 {%- if addon != blank -%}
 {%- capture addon_name -%}{% render 'product-name', product: addon, part: 'name' %}{%- endcapture -%}
@@ -235,13 +260,21 @@
 <span class="pd-addon-price">+{{ av.price | money_without_trailing_zeros }}</span>
 </label>
 {%- endif -%}
+{%- if gb != blank -%}
+<label class="pd-addon pd-giftbox" id="pdGiftWrap">
+<input type="checkbox" id="pdGiftBox"{% render 'gift-box-data', gb: gb %}>
+<span class="pd-gift-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 9.5h17v4h-17z"/><path d="M5 13.5v7h14v-7"/><path d="M12 9.5v11"/><path d="M12 9.5c-1.5-3.5-6-4-6-1.5 0 1.5 3 1.5 6 1.5zm0 0c1.5-3.5 6-4 6-1.5 0 1.5-3 1.5-6 1.5z"/></svg></span>
+<span class="pd-addon-text"><strong>{{ settings.gift_box_label | default: 'Add a gift box' }} <span class="pd-gift-size" id="pdGiftSize"></span></strong>{% if settings.gift_box_note != blank %}<small>{{ settings.gift_box_note }}</small>{% endif %}</span>
+<span class="pd-addon-price" id="pdGiftPrice"></span>
+</label>
+{%- endif -%}
 <div class="product-purchase">
 <div aria-label="Quantity" class="qty-control">
 <button aria-label="Decrease quantity" id="qtyMinus" type="button">−</button>
 <input aria-label="Quantity" id="qtyInput" inputmode="numeric" value="1"/>
 <button aria-label="Increase quantity" id="qtyPlus" type="button">+</button>
 </div>
-<button class="add-to-cart" id="pdAdd" type="button" data-variant="{{ v.id }}" data-cents="{{ v.price }}" data-product="{{ p_name | escape }}"{% unless product.available %} disabled{% endunless %}>{% if product.available %}Add to bag · {{ v.price | money }}{% else %}Sold out{% endif %}</button>
+<button class="add-to-cart" id="pdAdd" type="button" data-variant="{{ v.id }}" data-cents="{{ v.price }}" data-items="{{ v.metafields.custom.item_count.value | default: gb_items }}" data-option="{% unless v.title == 'Default Title' %}{{ v.title | escape }}{% endunless %}" data-product="{{ p_name | escape }}"{% unless product.available %} disabled{% endunless %}>{% if product.available %}Add to bag · {{ v.price | money }}{% else %}Sold out{% endif %}</button>
 </div>
 <div class="delivery-note">
 <span aria-hidden="true" class="delivery-note-icon">
@@ -374,6 +407,10 @@
 .pd-addon-text small{display:block;color:#68746e;font-size:11px}
 .pd-addon-price{flex:none;font-weight:600;font-size:13px;color:#24352b}
 .pd-addon:has(input:checked){border-style:solid;border-color:#2f4b3a;background:#f1f4ee}
+.pd-giftbox[hidden]{display:none}
+.pd-gift-ico{width:40px;height:40px;flex:none;border-radius:8px;background:#efe4d1;display:grid;place-items:center}
+.pd-gift-ico svg{width:22px;height:22px;fill:none;stroke:#7a5a32;stroke-width:1.4;stroke-linejoin:round}
+.pd-gift-size{font-weight:400;color:#68746e}
 {%- endstyle -%}
 {%- liquid
   assign app_blocks = 0

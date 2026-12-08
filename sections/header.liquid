@@ -307,6 +307,9 @@
       {%- render 'shop-menu', menu: '', mode: 'accordion' -%}
       <a href="{{ routes.collections_url }}/aromatherapy">Aromatherapy <span class="arrow">&rarr;</span></a>
       {%- endif -%}
+      {%- if settings.gift_box_on -%}
+      <a href="{{ settings.gift_page_url | default: '/pages/make-your-own-bundle' }}">{{ settings.gift_menu_label | default: 'Make your own bundle' }} <span class="arrow">&rarr;</span></a>
+      {%- endif -%}
     </nav>
     <div class="menu-divider"></div>
     <nav class="menu-secondary" aria-label="Information">

@@ -85,6 +85,9 @@
       echo 'Face Wash & Shower Gel Bundle‡/products/face-wash-shower-gel-bundle¤'
       echo 'Shower Steamer Set‡/products/shower-steamer-set¤'
       echo 'Baby Essentials Bundle‡/products/baby-essentials-bundle¤§'
+      if settings.gift_box_on
+        echo settings.gift_menu_label | default: 'Make your own bundle' | append: '¦' | append: settings.gift_page_url | append: '¦§'
+      endif
     endcapture
   endif
   assign groups = spec | split: '§'

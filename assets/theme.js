@@ -102,6 +102,16 @@
     p._items = handles.join(',');
     return p;
   };
+  // gift box: the size that holds n products (snippets/gift-box-data), or null when none is big enough
+  window.OS.giftBox = function(el, n){
+    if(!el) return null;
+    var ids = (el.dataset.gbVariants || '').split(','), cents = (el.dataset.gbCents || '').split(','),
+        names = (el.dataset.gbNames || '').split('|'), max = (el.dataset.gbMax || '').split(',');
+    for(var i = 0; i < ids.length; i++){
+      if(ids[i] && n <= Number(max[i])) return {id: ids[i], cents: parseInt(cents[i] || '0', 10) || 0, name: names[i] || ''};
+    }
+    return null;
+  };
   window.OS.picksMissing = function(picker){
     return picker.querySelectorAll('.bp-slot').length - picker.querySelectorAll('.bp-slot input:checked').length;
   };
@@ -348,15 +358,33 @@
   // optional extra tick box (e.g. the Hand Cream on the Day & Night Face Ritual)
   var extra = document.getElementById('pdAddon');
   function money(c){ return '£' + (c / 100).toFixed(2); }
+  // gift box tick box: its size follows how many products the chosen option holds (+1 with the extra)
+  var gift = document.getElementById('pdGiftBox'), giftWrap = document.getElementById('pdGiftWrap');
+  function giftPick(){
+    if(!gift) return null;
+    var n = (parseInt(add.dataset.items || '1', 10) || 1) + (extra && extra.checked ? 1 : 0);
+    return window.OS.giftBox(gift, n);
+  }
+  function giftShow(){
+    if(!gift) return;
+    var g = giftPick();
+    if(giftWrap) giftWrap.hidden = !g;
+    if(!g){ gift.checked = false; return; }
+    var sizeEl2 = document.getElementById('pdGiftSize'), priceEl2 = document.getElementById('pdGiftPrice');
+    if(sizeEl2) sizeEl2.textContent = '(' + g.name.toLowerCase() + ')';
+    if(priceEl2) priceEl2.textContent = g.cents > 0 ? '+' + money(g.cents).replace('.00', '') : 'Free';
+  }
   function addLabel(){
     if(add.disabled) return;
     var price = add.dataset.price || (priceEl ? priceEl.textContent : '');
-    if(extra && extra.checked && add.dataset.cents){
-      price = money(parseInt(add.dataset.cents, 10) + parseInt(extra.dataset.cents || '0', 10));
+    var g = gift && gift.checked ? giftPick() : null;
+    if(add.dataset.cents && ((extra && extra.checked) || (g && g.cents))){
+      price = money(parseInt(add.dataset.cents, 10) + (extra && extra.checked ? parseInt(extra.dataset.cents || '0', 10) : 0) + (g ? g.cents : 0));
     }
     add.textContent = 'Add to bag · ' + price;
   }
-  if(extra){ extra.addEventListener('change', addLabel); if(extra.checked) addLabel(); }
+  if(extra){ extra.addEventListener('change', function(){ giftShow(); addLabel(); }); if(extra.checked) addLabel(); }
+  if(gift){ giftShow(); gift.addEventListener('change', addLabel); }
   document.querySelectorAll('#pdThumbs .product-thumb').forEach(function(t){
     t.addEventListener('click', function(){ if(main && t.dataset.alt) main.alt = t.dataset.alt; });
   });
@@ -369,6 +397,9 @@
       if(sizeEl) sizeEl.textContent = b.dataset.size;
       add.dataset.cents = b.dataset.cents || '';
       add.dataset.price = b.dataset.price;
+      add.dataset.items = b.dataset.items || '1';
+      add.dataset.option = b.dataset.size || '';
+      giftShow();
       addLabel();
       // options with their own photos (alt text ending "[AM only]" etc.) show only those photos
       if(showPhotos(b.dataset.size)) return;
@@ -405,9 +436,18 @@
       props = {}; props[add.dataset.variant] = window.OS.readPicks(picker);
     }
     var name = add.dataset.product;
+    var forName = add.dataset.product + (add.dataset.option ? ' (' + add.dataset.option + ')' : '');
     if(extra && extra.checked && extra.dataset.variant){
       for(var j = 0; j < n; j++) list.push(extra.dataset.variant);
       name += ' + ' + (extra.dataset.name || 'extra');
+      forName += ' + ' + (extra.dataset.name || 'extra');
+    }
+    var g = gift && gift.checked ? giftPick() : null;
+    if(g){
+      for(var k = 0; k < n; k++) list.push(g.id);
+      props = props || {};
+      props[g.id] = {'Gift box for': forName};
+      name += ' + gift box';
     }
     window.OS.addToBag(list.join(','), name, add, props);
   });
