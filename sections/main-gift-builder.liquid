@@ -67,10 +67,14 @@
 <section class="gb-wrap" id="gbBuild" data-gb-builder data-gb-only{% unless on %} hidden{% endunless %}>
   <div class="gb-main">
     <ol class="gb-steps">
-      <li><b>1</b><span>Pick the products you love</span></li>
-      <li><b>2</b><span>We choose the right gift box</span></li>
-      <li><b>3</b><span>It arrives packed, ready to give</span></li>
+      <li><b>1</b><span>Pick your products</span></li>
+      <li><b>2</b><span>We choose the box</span></li>
+      <li><b>3</b><span>It arrives ready to give</span></li>
     </ol>
+    <div class="gb-pickhead">
+      <h2>Choose your products</h2>
+      <a class="gb-jump" href="#gbSets" data-gb-jump>Shop ready-made gift sets <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+    </div>
     <div class="gb-filters" role="group" aria-label="Show products from">
       <button type="button" class="is-on" data-gb-filter="">All</button>
       <button type="button" data-gb-filter="face">Face</button>
@@ -84,7 +88,7 @@
     {%- if src != blank -%}
     {%- paginate src.products by 100 -%}
     {%- for p in src.products -%}
-      {%- if p.tags contains 'bundle' or p.type == 'Gift Box' -%}{%- continue -%}{%- endif -%}
+      {%- if p.tags contains 'bundle' or p.tags contains 'col-bundles' or p.type == 'Gift Box' -%}{%- continue -%}{%- endif -%}
       {%- assign pv = p.selected_or_first_available_variant -%}
       {%- capture pkeys -%}{% render 'product-cats', product: p, mode: 'keys' %}{%- endcapture -%}
       {%- capture pname -%}{% render 'product-name', product: p, part: 'card' %}{%- endcapture -%}
@@ -120,6 +124,7 @@
       <div class="gb-line gb-total"><span>Total</span><strong data-gb-total>£0</strong></div>
       <button type="button" class="gb-btn gb-add" data-gb-add disabled>Add bundle to bag</button>
       <p class="gb-small">Each product keeps its usual price. Free UK delivery on every order.</p>
+      <a class="gb-jump gb-jump--box" href="#gbSets" data-gb-jump>Or pick a ready-made gift set <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
     </div>
   </aside>
 </section>
@@ -185,11 +190,11 @@
 {%- endif -%}
 
 {%- style -%}
-.gb-hero{position:relative;overflow:hidden;background:#183127;color:#f5efe3;padding:clamp(36px,5vw,72px) max(5vw,16px) clamp(52px,6vw,84px)}
+.gb-hero{position:relative;overflow:hidden;background:#183127;color:#f5efe3;padding:clamp(36px,5vw,72px) max(4vw,16px) clamp(52px,6vw,84px)}
 .gb-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 30'%3E%3Cpath d='M0.0 6.0 L2.0 6.7 L4.0 7.3 L6.0 7.9 L8.0 8.5 L10.0 9.1 L12.0 9.6 L14.0 10.0 L16.0 10.5 L18.0 10.9 L20.0 11.2 L22.0 11.6 L24.0 11.9 L26.0 12.1 L28.0 12.4 L30.0 12.6 L32.0 12.7 L34.0 12.8 L36.0 12.9 L38.0 13.0 L40.0 13.0 L42.0 13.0 L44.0 12.9 L46.0 12.8 L48.0 12.7 L50.0 12.6 L52.0 12.4 L54.0 12.1 L56.0 11.9 L58.0 11.6 L60.0 11.2 L62.0 10.9 L64.0 10.5 L66.0 10.0 L68.0 9.6 L70.0 9.1 L72.0 8.5 L74.0 7.9 L76.0 7.3 L78.0 6.7 L80.0 6.0' fill='none' stroke='%233b6a47' stroke-width='1.4'/%3E%3Cpath d='M2.0 6.7 l4.7 -1.4 M2.0 6.7 l2.9 3.9 M4.0 7.3 l4.6 -1.5 M4.0 7.3 l3.0 3.8 M6.0 7.9 l4.6 -1.5 M6.0 7.9 l3.0 3.8 M8.0 8.5 l4.6 -1.6 M8.0 8.5 l3.1 3.7 M10.0 9.1 l4.6 -1.7 M10.0 9.1 l3.2 3.7 M12.0 9.6 l4.5 -1.8 M12.0 9.6 l3.2 3.6 M14.0 10.0 l4.5 -1.8 M14.0 10.0 l3.3 3.6 M16.0 10.5 l4.5 -1.9 M16.0 10.5 l3.3 3.5 M18.0 10.9 l4.4 -2.0 M18.0 10.9 l3.4 3.5 M20.0 11.2 l4.4 -2.1 M20.0 11.2 l3.5 3.4 M22.0 11.6 l4.4 -2.1 M22.0 11.6 l3.5 3.4 M24.0 11.9 l4.3 -2.2 M24.0 11.9 l3.6 3.3 M26.0 12.1 l4.3 -2.3 M26.0 12.1 l3.6 3.2 M28.0 12.4 l4.2 -2.4 M28.0 12.4 l3.7 3.2 M30.0 12.6 l4.2 -2.4 M30.0 12.6 l3.7 3.1 M32.0 12.7 l4.2 -2.5 M32.0 12.7 l3.8 3.0 M34.0 12.8 l4.1 -2.6 M34.0 12.8 l3.8 3.0 M36.0 12.9 l4.1 -2.7 M36.0 12.9 l3.9 2.9 M38.0 13.0 l4.0 -2.7 M38.0 13.0 l3.9 2.8 M40.0 13.0 l4.0 -2.8 M40.0 13.0 l4.0 2.8 M42.0 13.0 l3.9 -2.9 M42.0 13.0 l4.0 2.7 M44.0 12.9 l3.9 -2.9 M44.0 12.9 l4.1 2.6 M46.0 12.8 l3.8 -3.0 M46.0 12.8 l4.1 2.5 M48.0 12.7 l3.8 -3.1 M48.0 12.7 l4.2 2.5 M50.0 12.6 l3.7 -3.1 M50.0 12.6 l4.2 2.4 M52.0 12.4 l3.7 -3.2 M52.0 12.4 l4.3 2.3 M54.0 12.1 l3.6 -3.3 M54.0 12.1 l4.3 2.3 M56.0 11.9 l3.5 -3.3 M56.0 11.9 l4.3 2.2 M58.0 11.6 l3.5 -3.4 M58.0 11.6 l4.4 2.1 M60.0 11.2 l3.4 -3.4 M60.0 11.2 l4.4 2.0 M62.0 10.9 l3.4 -3.5 M62.0 10.9 l4.4 2.0 M64.0 10.5 l3.3 -3.5 M64.0 10.5 l4.5 1.9 M66.0 10.0 l3.3 -3.6 M66.0 10.0 l4.5 1.8 M68.0 9.6 l3.2 -3.7 M68.0 9.6 l4.5 1.7 M70.0 9.1 l3.1 -3.7 M70.0 9.1 l4.6 1.7 M72.0 8.5 l3.1 -3.8 M72.0 8.5 l4.6 1.6 M74.0 7.9 l3.0 -3.8 M74.0 7.9 l4.6 1.5 M76.0 7.3 l3.0 -3.9 M76.0 7.3 l4.6 1.4 M78.0 6.7 l2.9 -3.9 M78.0 6.7 l4.7 1.4' stroke='%232f5a3c' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='40.0' cy='16.0' r='2.4' fill='%23b3313b'/%3E%3Ccircle cx='36.8' cy='16.0' r='2.4' fill='%23c23a44'/%3E%3Ccircle cx='43.2' cy='16.0' r='2.4' fill='%23a12a33'/%3E%3C/svg%3E") left bottom/96px 36px repeat-x;pointer-events:none}
 .gb-snow{position:absolute;inset:-40px 0 0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90px 80px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 150px 20px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 210px 110px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 260px 60px,#fff 50%,transparent 51%);background-size:300px 140px;animation:gbSnow 14s linear infinite}
 @keyframes gbSnow{to{background-position:0 140px}}
-.gb-hero-in{position:relative;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.gb-hero-in{position:relative;max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
 .gb-kicker{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#d8b57a}
 .gb-kicker svg{width:14px;height:14px;fill:none;stroke:#d8b57a;stroke-width:1.6;stroke-linecap:round}
 .gb-hero h1{margin:14px 0 14px;font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.4vw,68px);line-height:1.02;letter-spacing:-.02em;color:#fffaf0}
@@ -206,15 +211,22 @@
 .gb-btn:disabled{opacity:.45;cursor:not-allowed}
 .gb-soon{max-width:640px;margin:32px auto;padding:22px 20px;text-align:center;border:1px dashed #b49366;border-radius:18px;background:#fbf7ef}
 .gb-soon p{margin:0 0 14px;color:#4f5c55}
-.gb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;max-width:1240px;margin:0 auto;padding:36px max(5vw,16px) 56px;scroll-margin-top:90px}
+.gb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start;max-width:1320px;margin:0 auto;padding:36px max(4vw,16px) 56px;scroll-margin-top:150px}
+.gb-pickhead{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 0 14px}
+.gb-pickhead h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.4vw,30px);color:#183127}
+.gb-jump{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid #b49366;border-radius:999px;background:#fbf7ef;color:#5b4626;font-size:13px;font-weight:600;text-decoration:none;transition:background-color .2s ease}
+.gb-jump:hover{background:#f4ece0}
+.gb-jump svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gb-jump--box{display:flex;justify-content:center;margin-top:12px;border-color:rgba(59,42,22,.3);background:transparent}
 .gb-wrap[hidden]{display:none}
+.gb-main,.gb-box{min-width:0}
 .gb-steps{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .gb-steps li{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#f4ece0;font-size:13px;color:#24352b}
 .gb-steps b{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9c98e,#b8914f);color:#183127;font-size:13px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
 .gb-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .gb-filters button{min-height:36px;padding:0 14px;border:1px solid #cfd8cf;border-radius:999px;background:#fff;color:#24352b;font:inherit;font-size:13px;cursor:pointer}
 .gb-filters button.is-on{background:#183127;border-color:#183127;color:#fff}
-.gb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.gb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .gb-card{position:relative;display:flex;flex-direction:column;border:1px solid #dde4da;border-radius:16px;background:#fff;overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
 .gb-card[hidden]{display:none}
 .gb-card.is-in{border-color:#b3313b;box-shadow:inset 0 0 0 1px #b3313b}
@@ -234,7 +246,7 @@
 .gb-plus:disabled{opacity:.45;cursor:not-allowed}
 .gb-card.is-in .gb-plus{flex:none;width:38px;background:#183127;color:#fff}
 .gb-n{min-width:20px;text-align:center;font-weight:600}
-.gb-box{position:sticky;top:96px;padding-top:26px}
+.gb-box{position:sticky;top:150px;padding-top:26px}
 .gb-bow{position:absolute;top:0;left:50%;width:96px;height:48px;transform:translateX(-50%);z-index:2}
 .gb-box-in{position:relative;border-radius:20px;padding:30px 20px 20px;background:#e9dcc4 linear-gradient(90deg,transparent calc(50% - 9px),#c23a44 calc(50% - 9px),#c23a44 calc(50% + 9px),transparent calc(50% + 9px)) top/100% 22px no-repeat;box-shadow:0 10px 26px rgba(24,49,39,.12)}
 .gb-box h2{margin:0 0 10px;font-family:var(--serif);font-weight:400;font-size:26px;color:#3b2a16}
@@ -250,12 +262,12 @@
 .gb-small{margin:10px 0 0;font-size:11.5px;color:#6b5a42;line-height:1.45}
 .gb-bar{display:none}
 .gb-sets[hidden]{display:none}
-.gb-sets{background:#f4ece0;padding:clamp(36px,5vw,64px) max(5vw,16px)}
-.gb-sets-in{max-width:1240px;margin:0 auto}
+.gb-sets{background:#f4ece0;padding:clamp(36px,5vw,64px) max(4vw,16px);scroll-margin-top:140px}
+.gb-sets-in{max-width:1320px;margin:0 auto}
 .gb-sets-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin:0 0 22px}
 .gb-sets-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.2vw,38px);color:#183127}
 .gb-sets-head p{margin:0;max-width:52ch;color:#4f5c55;font-size:14px}
-.gb-set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.gb-set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
 .gb-set{display:flex;flex-direction:column;border-radius:18px;background:#fff;overflow:hidden;border:1px solid #e6dccb}
 .gb-set-pic{display:block;aspect-ratio:1/1}
 .gb-set-pic img{width:100%;height:100%;object-fit:cover;display:block}
@@ -276,7 +288,7 @@
   .gb-bar strong{margin-right:auto}
   .gb-bar .gb-btn{min-height:40px;padding:0 16px}
 }
-@media(max-width:600px){.gb-steps{grid-template-columns:1fr}.gb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gb-name{font-size:15px}.gb-set-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gb-set-btn{margin:8px 10px 0;padding:0 10px;font-size:11px}}
+@media(max-width:600px){.gb-steps{gap:8px}.gb-steps li{flex-direction:column;align-items:flex-start;gap:6px;padding:10px;font-size:12px;line-height:1.3}.gb-steps b{width:24px;height:24px;font-size:11px}.gb-filters{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none}.gb-filters::-webkit-scrollbar{display:none}.gb-filters button{flex:none}.gb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gb-name{font-size:15px}.gb-set-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gb-set-btn{margin:8px 10px 0;padding:0 10px;font-size:11px}}
 {%- endstyle -%}
 
 <script>
@@ -366,6 +378,15 @@ function init(){
     gs.forEach(function(g){ ids.push(g.id); });
     gs.forEach(function(g){ props[g.id] = {'Gift bundle': code, 'Contains': inside.join(', ') + (gs.length > 1 ? ' (shared across ' + gs.length + ' boxes)' : '')}; });
     window.OS.addToBag(ids.join(','), 'Your gift bundle', this, props);
+  });
+  // "Shop ready-made gift sets" buttons scroll down to the sets
+  document.querySelectorAll('[data-gb-jump], a[href="#gbSets"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var t = document.getElementById('gbSets');
+      if(!t) return;
+      e.preventDefault();
+      t.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+    });
   });
   // ready-made sets: add the set with its gift box, or show the box it comes in
   document.querySelectorAll('[data-gb-setnote]').forEach(function(el){
