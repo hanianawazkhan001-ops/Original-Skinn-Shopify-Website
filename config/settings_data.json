@@ -10,13 +10,16 @@
 {
   "current": {
     "gift_box_on": true,
+    "gift_menu_label": "Gift Box",
     "sections": {
       "announcement-bar": {
         "type": "announcement-bar",
         "settings": {
           "text": "Free UK Delivery on Every Order",
           "text2": "Not sure where to start? Find your routine in 1 minute →",
-          "link2": "/pages/skin-quiz"
+          "link2": "/pages/skin-quiz",
+          "christmas_text": "Christmas gifting is here · Handmade in Hampshire",
+          "christmas_link": "/collections/bundles"
         }
       }
     },
