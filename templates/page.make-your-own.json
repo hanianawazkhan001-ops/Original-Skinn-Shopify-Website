@@ -1,12 +1,30 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
       "type": "main-gift-builder",
       "settings": {
-        "hero_image": "shopify://shop_images/Gift_Box_4.png",
-        "hero_alt": "Open Original Skinn gift box filled with a candle, room spray and skincare"
+        "hero_image": "shopify://shop_images/Gift_Box_3.png",
+        "hero_alt": "Open Original Skinn gift box filled with a candle, room spray and skincare",
+        "kicker": "Christmas gifting",
+        "intro": "Pick the products you love and we'll pack them in a natural kraft gift box, ready to give.",
+        "coming_soon": "Our gift boxes are coming soon. In the meantime, every gift set is ready to give.",
+        "source": "all",
+        "sets_collection": "bundles",
+        "sets_heading": "Prefer a ready-made set?",
+        "sets_text": "Every set below comes packed in a kraft gift box, ready to give."
       }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
