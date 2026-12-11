@@ -1,0 +1,185 @@
+{%- comment -%}
+  "Choose your scents" page (page template: page.choose-scents).
+  For customers who bought a scent-choice set without picking scents, e.g. in the Shop app,
+  where the website's scent picker isn't shown. Their order confirmation email links here:
+    /pages/choose-your-scents?order=1031&p=12548267180296,12473243271432
+  order = the order number, p = the ids of the sets they bought (comma separated).
+  The page shows the same scent picker as the product page for each of those sets, and sends the
+  picks to the store's email through Shopify's contact form ("Scent choices – order #1031").
+  Opened without p, it lists every scent-choice set in the chosen collection to tick.
+{%- endcomment -%}
+{%- liquid
+  assign coll = collections[section.settings.collection_handle]
+-%}
+{%- render 'page-hero', style: 'faq', kicker: section.settings.kicker, heading: section.settings.heading, text: section.settings.text -%}
+
+<section class="cs-wrap" id="csWrap">
+{%- form 'contact', id: 'scentForm', class: 'cs-form' -%}
+{%- if form.posted_successfully? -%}
+  <div class="cs-card cs-done">
+    <span class="cs-done-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+    <h2>{{ section.settings.thanks_heading }}</h2>
+    <p>{{ section.settings.thanks_text }}</p>
+    <a class="btn primary" href="{{ routes.all_products_collection_url }}">Keep shopping</a>
+  </div>
+{%- else -%}
+  {%- if form.errors -%}<div class="cs-error" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+  <input type="hidden" name="contact[Subject]" id="csSubject" value="Scent choices">
+
+  <div class="cs-card cs-you">
+    <h2 class="cs-h">Your order</h2>
+    <div class="cs-fields">
+      <label class="cs-field"><span>Order number</span><input id="csOrder" name="contact[Order number]" required inputmode="numeric" placeholder="e.g. 1031"></label>
+      <label class="cs-field"><span>Your name</span><input name="contact[name]" required autocomplete="name"></label>
+      <label class="cs-field cs-field--wide"><span>Email</span><input type="email" name="contact[email]" required autocomplete="email" placeholder="The email you ordered with"></label>
+    </div>
+  </div>
+
+  <p class="cs-pick-intro" id="csIntroAll" hidden>Tick the set you bought, then choose a scent for each product in it.</p>
+
+  {%- assign shown = 0 -%}
+  {%- for p in coll.products -%}
+    {%- capture has -%}{% render 'bundle-choices', product: p, mode: 'has' %}{%- endcapture -%}
+    {%- unless has contains 'yes' -%}{%- continue -%}{%- endunless -%}
+    {%- assign shown = shown | plus: 1 -%}
+    {%- capture pname -%}{% render 'product-name', product: p, part: 'short' %}{%- endcapture -%}
+    {%- assign pick_id = 'csPick' | append: p.id -%}
+    {%- assign prefix = 'cs' | append: p.id | append: '-' -%}
+    <div class="cs-card cs-set" data-pid="{{ p.id }}" data-name="{{ pname | strip | escape }}">
+      <label class="cs-tick"><input type="checkbox" class="cs-include" checked><span>I bought this set</span></label>
+      <div class="cs-head">
+        {%- if p.featured_image -%}<img alt="" src="{{ p.featured_image | image_url: width: 200 }}" width="64" height="64" loading="lazy">{%- endif -%}
+        <h3>{{ pname | strip }}</h3>
+      </div>
+      <div class="cs-body">{% render 'bundle-choices', product: p, mode: 'picker', pick_id: pick_id, prefix: prefix %}</div>
+    </div>
+  {%- endfor -%}
+
+  <div id="csHidden"></div>
+
+  <div class="cs-card cs-more">
+    <label class="cs-field cs-field--wide"><span>Anything else? <em>(optional)</em></span><textarea name="contact[body]" rows="3" placeholder="e.g. it's a gift, please don't include a receipt"></textarea></label>
+    {%- if section.settings.note != blank -%}<p class="cs-note">{{ section.settings.note }}</p>{%- endif -%}
+    <p class="cs-msg" id="csMsg" role="alert" hidden></p>
+    <button class="btn primary cs-send" type="submit">Send my scents</button>
+  </div>
+{%- endif -%}
+{%- endform -%}
+</section>
+
+{%- style -%}
+.cs-wrap{max-width:820px;margin:0 auto;padding:clamp(24px,4vw,48px) 20px clamp(48px,6vw,80px)}
+.cs-form{display:flex;flex-direction:column;gap:18px}
+.cs-card{background:#fff;border:1px solid #dde4da;border-radius:24px;padding:24px 26px}
+.cs-h{font-family:var(--serif);font-weight:400;font-size:26px;color:var(--ink);margin:0 0 16px}
+.cs-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cs-field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--forest)}
+.cs-field em{font-style:normal;font-weight:400;color:var(--muted)}
+.cs-field--wide{grid-column:1/-1}
+.cs-field input,.cs-field textarea{font:inherit;font-weight:400;font-size:15px;color:var(--ink);padding:13px 15px;border:1px solid #cfd8cf;border-radius:14px;background:#fbfcf9;width:100%;box-sizing:border-box}
+.cs-field input:focus,.cs-field textarea:focus{outline:2px solid var(--forest);outline-offset:1px;border-color:var(--forest)}
+.cs-pick-intro{margin:6px 4px -4px;font-size:14px;color:var(--muted)}
+.cs-set{padding-top:20px}
+.cs-tick{display:none;align-items:center;gap:10px;margin:0 0 14px;font-size:13px;font-weight:600;color:var(--forest);cursor:pointer}
+.cs-tick input{width:18px;height:18px;accent-color:var(--forest)}
+.cs-wrap.is-all .cs-tick{display:flex}
+.cs-head{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+.cs-head img{width:64px;height:64px;border-radius:16px;object-fit:cover;border:1px solid #e0e5de}
+.cs-head h3{font-family:var(--serif);font-weight:400;font-size:22px;color:var(--ink);margin:0}
+.cs-set .bundle-pick{margin:0}
+.cs-set.is-off .cs-body,.cs-set.is-off .cs-head{opacity:.4;pointer-events:none}
+.cs-wrap.is-all .cs-set.is-off .cs-body{display:none}
+.cs-set.is-missing .bp-slot.is-empty .bp-legend{color:#a33a2f}
+.cs-set.is-missing .bp-slot.is-empty .bp-num{background:#a33a2f}
+.cs-note{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--mist,#eef3ec);font-size:13px;color:var(--forest)}
+.cs-msg{margin:12px 0 0;font-size:13px;font-weight:600;color:#a33a2f}
+.cs-send{margin-top:18px;width:100%}
+.cs-error{padding:14px 18px;border-radius:16px;background:#fbeceb;color:#8a2f25;font-size:14px}
+.cs-done{text-align:center;padding:40px 26px}
+.cs-done-ico{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--forest);margin-bottom:12px}
+.cs-done-ico svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cs-done h2{font-family:var(--serif);font-weight:400;font-size:30px;color:var(--ink);margin:0 0 8px}
+.cs-done p{color:var(--muted);margin:0 0 22px}
+@media (max-width:650px){
+  .cs-card{padding:20px 16px;border-radius:20px}
+  .cs-fields{grid-template-columns:1fr}
+  .cs-h{font-size:22px}
+  .cs-head img{width:52px;height:52px}
+  .cs-head h3{font-size:19px}
+}
+{%- endstyle -%}
+
+<script>
+(function(){
+  var wrap=document.getElementById('csWrap'),form=document.getElementById('scentForm');
+  if(!wrap||!form||!form.querySelector('.cs-set'))return;
+  var q=new URLSearchParams(location.search);
+  var order=(q.get('order')||'').replace(/[^0-9A-Za-z-]/g,'');
+  var ids=(q.get('p')||'').split(',').map(function(s){return s.replace(/\D/g,'')}).filter(Boolean);
+  var sets=[].slice.call(form.querySelectorAll('.cs-set'));
+  var orderIn=document.getElementById('csOrder');
+  if(order&&orderIn&&!orderIn.value)orderIn.value=order;
+  // start with nothing chosen, so the customer picks every scent themselves
+  sets.forEach(function(s){
+    s.querySelectorAll('.bp-opt input').forEach(function(r){r.checked=false});
+    s.querySelectorAll('.bp-opt').forEach(function(o){o.classList.remove('is-checked')});
+    s.querySelectorAll('.bp-chosen').forEach(function(c){c.textContent=''});
+  });
+  var mine=sets.filter(function(s){return ids.indexOf(s.dataset.pid)>-1});
+  if(mine.length){
+    sets.forEach(function(s){if(mine.indexOf(s)<0)s.remove()});
+  }else{
+    wrap.classList.add('is-all');
+    var intro=document.getElementById('csIntroAll');if(intro)intro.hidden=false;
+    sets.forEach(function(s){s.querySelector('.cs-include').checked=false;s.classList.add('is-off')});
+  }
+  sets=[].slice.call(form.querySelectorAll('.cs-set'));
+  sets.forEach(function(s){
+    var box=s.querySelector('.cs-include');
+    box.addEventListener('change',function(){s.classList.toggle('is-off',!box.checked)});
+    s.querySelectorAll('.bp-slot').forEach(function(slot){
+      slot.addEventListener('change',function(e){
+        var r=e.target;if(!r||r.type!=='radio')return;
+        slot.querySelectorAll('.bp-opt').forEach(function(o){o.classList.toggle('is-checked',o.contains(r))});
+        var c=slot.querySelector('.bp-chosen');if(c)c.textContent=r.dataset.short||r.value;
+        slot.classList.remove('is-empty');
+      });
+    });
+  });
+  var msg=document.getElementById('csMsg');
+  form.addEventListener('submit',function(e){
+    var out=document.getElementById('csHidden');out.innerHTML='';
+    var on=sets.filter(function(s){return s.querySelector('.cs-include').checked});
+    var first=null,lines=[];
+    sets.forEach(function(s){s.classList.remove('is-missing')});
+    if(!on.length){e.preventDefault();msg.textContent='Please tick the set you bought.';msg.hidden=false;return}
+    on.forEach(function(s){
+      s.querySelectorAll('.bp-slot').forEach(function(slot){
+        var r=slot.querySelector('input[type=radio]:checked');
+        if(!r){slot.classList.add('is-empty');s.classList.add('is-missing');if(!first)first=slot;return}
+        var inp=document.createElement('input');inp.type='hidden';
+        inp.name='contact['+s.dataset.name+' – '+slot.dataset.label+']';inp.value=r.value;out.appendChild(inp);
+      });
+    });
+    if(first){e.preventDefault();msg.textContent='Please choose a scent for every product.';msg.hidden=false;first.scrollIntoView({behavior:'smooth',block:'center'});return}
+    var subj=document.getElementById('csSubject');
+    if(subj)subj.value='Scent choices – order #'+((orderIn&&orderIn.value)||'?');
+    msg.hidden=true;
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Choose your scents",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small heading", "default": "Your order" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Choose your scents" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Pick a scent for each product in your set and we'll pack it just for you." },
+    { "type": "text", "id": "collection_handle", "label": "Collection with the scent-choice sets", "default": "bundles", "info": "Only sets with scent choices are shown." },
+    { "type": "textarea", "id": "note", "label": "Note above the button", "default": "If we don't hear from you within 2 days, we'll pick our bestselling scents for you." },
+    { "type": "text", "id": "thanks_heading", "label": "Thank-you heading", "default": "Thank you!" },
+    { "type": "textarea", "id": "thanks_text", "label": "Thank-you text", "default": "We've got your scents and will pack your order with them. We'll email you when it's on its way." }
+  ]
+}
+{% endschema %}

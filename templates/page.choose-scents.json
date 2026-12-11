@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-choose-scents",
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}
