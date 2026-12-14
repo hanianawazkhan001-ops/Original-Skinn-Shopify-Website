@@ -224,7 +224,7 @@
     assign show = false
   endif
 -%}
-<button aria-label="View image {{ forloop.index }}" class="product-thumb{% if img.id == main_img.id %} active{% endif %}" data-src="{{ img | image_url: width: 1400 }}" data-alt="{{ a | default: p_name | escape }}"{% if g != blank %} data-group="{{ g | escape }}"{% endif %}{% unless show %} hidden{% endunless %} type="button"><img alt="" loading="lazy" src="{{ img | image_url: width: 300 }}"/></button>
+<button aria-label="View image {{ forloop.index }}" class="product-thumb{% if img.id == main_img.id %} active{% endif %}" data-src="{{ img | image_url: width: 1400 }}" data-alt="{{ a | default: p_name | escape }}"{% if g != blank %} data-group="{{ g | escape }}"{% endif %}{% unless show %} hidden{% endunless %} type="button"><img alt="{{ a | default: p_name | escape }}" loading="lazy" src="{{ img | image_url: width: 300 }}"/></button>
 {%- endfor -%}
 </div>
 </div>
