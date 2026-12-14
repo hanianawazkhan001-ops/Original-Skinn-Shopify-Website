@@ -59,7 +59,9 @@
         assign seo_desc = settings.meta_description
     endcase
   endif
-  assign seo_desc = seo_desc | replace: '  ', ' '
+  # page_description arrives already HTML-escaped; undo that so it is escaped only once below
+  # (otherwise Google shows "&amp;" and "&#39;" instead of "&" and "'")
+  assign seo_desc = seo_desc | replace: '&amp;', '&' | replace: '&#39;', "'" | replace: '&quot;', '"' | replace: '&lt;', '<' | replace: '&gt;', '>' | replace: '  ', ' '
   if seo_desc.size > 160
     assign seo_desc = seo_desc | truncatewords: 26, '' | truncate: 157, '' | append: '…'
   endif
