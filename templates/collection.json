@@ -91,6 +91,7 @@
             "ritual_name": "AM Face Ritual",
             "add_products": [],
             "bundle": "day-night-face-ritual-complete-face-routine",
+            "bundle_option": "AM only",
             "bundle_upgrade": "AM + PM",
             "bundle_upgrade_product": "",
             "upgrade": true,
@@ -99,8 +100,7 @@
             "upgrade_total_html": "<s>£77</s> £75",
             "upgrade_small": "Saves £2.",
             "upgrade_button_label": "Add the AM + PM set",
-            "upgrade_ritual_name": "Day & Night Face Ritual",
-            "bundle_option": "AM only"
+            "upgrade_ritual_name": "Day & Night Face Ritual"
           }
         },
         "body_intro": {
@@ -152,6 +152,7 @@
             "ritual_name": "Scrub & Butter ritual",
             "add_products": [],
             "bundle": "",
+            "bundle_option": "",
             "bundle_upgrade": "Day & Night",
             "bundle_upgrade_product": "",
             "upgrade": false,
@@ -227,6 +228,7 @@
             "ritual_name": "Spa Ritual Set",
             "add_products": [],
             "bundle": "spa-ritual-set",
+            "bundle_option": "",
             "bundle_upgrade": "Day & Night",
             "bundle_upgrade_product": "",
             "upgrade": false,
@@ -289,6 +291,7 @@
               "baby-essentials-bundle"
             ],
             "bundle": "",
+            "bundle_option": "",
             "bundle_upgrade": "Day & Night",
             "bundle_upgrade_product": "",
             "upgrade": false,
@@ -379,6 +382,7 @@
             "ritual_name": "Adult Bedtime Ritual",
             "add_products": [],
             "bundle": "",
+            "bundle_option": "",
             "bundle_upgrade": "Day & Night",
             "bundle_upgrade_product": "",
             "upgrade": false,
