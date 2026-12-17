@@ -74,7 +74,7 @@
 @media print{#sage-mascot{display:none!important}}
 </style>
 
-<div id="sage-mascot" role="button" tabindex="0" aria-label="Chat with Sage, our plant assistant">
+<div id="sage-mascot" role="button" tabindex="0" aria-label="Chat with Sage, our AI plant assistant">
   <div class="sm-bubble" data-side="left" aria-hidden="true"><span class="sm-bubble-text">Hi petal! Ask me anything</span></div>
   <div class="sm-body">
     <div class="sm-inner">
@@ -386,7 +386,7 @@
     else { spawn('spark', 3, { y: H * 0.28, spread: 26 }); setMood('happy', 900); }
   }
   function scheduleIdle() { setTimeout(function () { idleAction(); scheduleIdle(); }, rand(8000, 15000)); }
-  var HINTS = ['Dry skin? Ask me anything!', 'Psst\u2026 drag me around, I don\u2019t mind!', 'Which candle smells like a spa? Ask me!', 'Need a gift idea, petal?', 'I know every plant, oil and butter \uD83C\uDF3F', 'Not sure where to start? Ask Sage!'];
+  var HINTS = ['Dry skin? Ask me anything!', 'Psst\u2026 drag me around, I don\u2019t mind!', 'Which candle smells like a spa? Ask me!', 'Need a gift idea, petal?', 'I know every plant, oil and butter \uD83C\uDF3F', 'Not sure where to start? Ask Sage!', 'I\u2019m an AI helper. Ask me about any product!'];
   function scheduleHints() {
     setTimeout(function () {
       if (canIdle() && hints < 3) { hints++; speak(pick(HINTS), 5200); }
@@ -409,6 +409,7 @@
     } catch (e) { return false; }
   }
   function openChat() {
+    sess('sageMascotChat', '1');
     try { if (chat && typeof chat.show === 'function') chat.show(); else if (chat) chat.open = true; } catch (e) {}
     setTimeout(syncOpen, 60);
   }
@@ -422,6 +423,8 @@
   }
   function syncOpen() {
     var o = isOpen();
+    /* the widget can restore itself open on page load: keep it closed unless the customer opened it through Sage */
+    if (o && !sess('sageMascotChat')) { closeChat(); return; }
     if (o === S.open) return;
     S.open = o;
     hideBubble();
@@ -513,7 +516,7 @@
     taps.push(now); taps = taps.filter(function (t) { return now - t < 2200; });
     if (taps.length >= 6) { taps = []; dizzy(1900); if (!S.open) openChat(); return; }
     react();
-    if (!S.open) openChat();
+    if (S.open) closeChat(); else openChat();
   }
 
   /* eyes follow the mouse; wake when it comes near */
@@ -546,6 +549,156 @@
     place(); kick();
   });
 
+  /* ---------- compliments: now and then, when a product is picked, and when something goes in the bag ---------- */
+  var LOVE = ['You have lovely taste, petal \uD83C\uDF3F', 'Ooh, excellent choice!', 'Your skin is going to love that.', 'Good eye! That one is a favourite of mine.', 'Look at you, treating yourself so well!', 'Great pick, petal. You really know your botanicals.'];
+  var BAG = ['In the bag! Your skin says thank you \uD83C\uDF3F', 'Lovely choice, petal!', 'Yay! Great taste, as always.', 'Ooh, that\u2019s going to feel so good.', 'Treating yourself, I approve!'];
+  var NICE = ['You\u2019re glowing today, petal!', 'Taking time for yourself? Love that.', 'You have wonderful taste, you know.', 'Your skin is lucky to have you!', 'Lovely to see you here \uD83C\uDF3F', 'Look at you, looking after yourself. Gorgeous!'];
+  var lastNice = 0, nices = 0, lastPick = '';
+  function compliment(list, ms) {
+    var now = Date.now();
+    if (!S.ready || S.open || S.tucked || P || S.mode !== 'rest' || now - lastNice < 6000) return;
+    lastNice = now;
+    if (S.asleep) wake();
+    var t; do { t = pick(list); } while (t === lastPick && list.length > 1);
+    lastPick = t;
+    setMood('happy', 2200);
+    speak(t, ms || 3800);
+    if (!reduce) { play([{ transform: T(0, 1, 1) }, { transform: T(-16, .96, 1.05), offset: .45 }, { transform: T(0, 1.06, .94), offset: .8 }, { transform: T(0, 1, 1) }], { duration: 560, easing: 'ease-out' }); }
+    spawn('heart', 3, { y: H * 0.2 });
+  }
+  function scheduleNice() {
+    setTimeout(function () {
+      if (canIdle() && nices < 4 && !bubble.classList.contains('sm-show')) { nices++; compliment(NICE, 4200); }
+      if (nices < 4) scheduleNice();
+    }, rand(70000, 120000));
+  }
+  function watchShopping() {
+    /* a product is picked: remember it, then say something once the product page has opened */
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="/products/"]') : null;
+      if (a && !root.contains(a)) sess('sageMascotPick', '1');
+    }, true);
+    if (sess('sageMascotPick')) {
+      sess('sageMascotPick', '');
+      setTimeout(function () { compliment(LOVE, 4200); }, 2200);
+    }
+    /* something went into the bag: the theme shows its "Added to bag" note */
+    var toast = document.getElementById('toast');
+    if (toast && window.MutationObserver) {
+      var wasShown = false;
+      new MutationObserver(function () {
+        var shown = toast.classList.contains('show');
+        if (shown && !wasShown && /bag|cart|added/i.test(toast.textContent || '')) { lastNice = 0; compliment(BAG, 3600); if (pageType === 'product') later('pair', 24000, 'Want ideas to pair it with? Just ask me!'); }
+        wasShown = shown;
+      }).observe(toast, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  /* ---------- talking about what the customer is doing ---------- */
+  var said = {}, saidCount = parseInt(sess('sageMascotSaid') || '0', 10) || 0, lastInput = Date.now(), pageStart = Date.now();
+  var path = (window.__sagePath || window.location.pathname || '/').toLowerCase().replace(/^\/[a-z]{2}(-[a-z]{2})?(?=\/|$)/, '') || '/';
+  var pageType = path === '/' ? 'home' : /^\/products\//.test(path) ? 'product' : /^\/collections/.test(path) ? 'collection' : /^\/cart/.test(path) ? 'cart' : /quiz/.test(path) ? 'quiz' : /faq/.test(path) ? 'faq' : /delivery|returns/.test(path) ? 'delivery' : /make-your-own|gift/.test(path) ? 'gift' : /choose-scents/.test(path) ? 'scents' : /^\/search/.test(path) ? 'search' : 'other';
+  function nameFrom(el) {
+    var t = el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    return t && t.length <= 42 ? t : '';
+  }
+  /* one remark at a time: at least 20 seconds apart, once per topic per page, at most 14 per visit */
+  function chatter(key, text, ms) {
+    var now = Date.now();
+    if (said[key] || saidCount >= 14 || now - lastNice < 20000) return false;
+    if (S.asleep) wake();
+    if (!canIdle()) return false;
+    said[key] = 1; lastNice = now; saidCount++; sess('sageMascotSaid', String(saidCount));
+    setMood('happy', 2200);
+    speak(text, ms || 5200);
+    if (!reduce) { play([{ transform: T(0, 1, 1) }, { transform: T(-14, .97, 1.04), offset: .45 }, { transform: T(0, 1.05, .95), offset: .8 }, { transform: T(0, 1, 1) }], { duration: 520, easing: 'ease-out' }); }
+    spawn('heart', 2, { y: H * 0.2 });
+    return true;
+  }
+  function later(key, delay, text, ms) {
+    var n = 0;
+    function attempt() {
+      if (said[key]) return;
+      if (chatter(key, text, ms)) return;
+      if (++n < 5) setTimeout(attempt, 9000);
+    }
+    setTimeout(attempt, delay);
+  }
+  function greet() {
+    var visits = parseInt(store('sageMascotVisits') || '0', 10) || 0;
+    var first = !sess('sageMascotHi');
+    sess('sageMascotHi', '1');
+    if (first) {
+      store('sageMascotVisits', String(visits + 1));
+      var h = new Date().getHours();
+      var line = visits === 0 ? 'Hi, I\u2019m Sage, your AI shopping helper \uD83C\uDF3F Ask me about products or skincare!'
+        : (h >= 5 && h < 12) ? 'Good morning, petal! I\u2019m Sage, your AI skincare helper. Ask me anything.'
+        : (h >= 12 && h < 18) ? 'Afternoon, petal! I\u2019m Sage, an AI helper for products and skincare.'
+        : 'Evening, petal! I\u2019m Sage, your AI helper. Ask me about any product.';
+      if (visits > 0 && Math.random() < .4) line = 'Welcome back, petal! I\u2019m Sage, your AI helper \uD83C\uDF3F';
+      later('greet', 5200, line, 6000);
+    }
+    var delay = first ? 12000 : 3500;
+    var nm = nameFrom(document.querySelector('h1'));
+    if (pageType === 'collection') later('page', delay, nm ? 'Browsing ' + nm + '? Tell me your skin type and I\u2019ll narrow it down.' : 'Browsing? Tell me your skin type and I\u2019ll narrow it down.');
+    else if (pageType === 'product') {
+      later('page', delay, nm ? 'Ooh, ' + nm + '! Ask me about ingredients, scent or who it suits.' : 'Ask me about ingredients, scent or who it suits.');
+      later('dwell1', 26000, nm ? 'Any questions about ' + nm + '? I\u2019m happy to help.' : 'Any questions? I\u2019m happy to help.');
+      later('dwell2', 65000, 'Thinking of it as a gift? Ask me about our gift boxes.');
+    }
+    else if (pageType === 'cart') { later('page', delay, 'Your bag is looking lovely, petal! Any questions before you check out?'); later('dwell1', 40000, 'I\u2019m right here if you need a hand with anything.'); }
+    else if (pageType === 'quiz') later('page', delay, 'No wrong answers here, petal. Take your time!');
+    else if (pageType === 'faq') later('page', delay, 'Can\u2019t spot your answer? Ask me, I love a question.');
+    else if (pageType === 'delivery') later('page', delay, 'Questions about delivery? Ask me and I\u2019ll help, or pass you to the team.');
+    else if (pageType === 'gift') later('page', delay, 'Building a gift? Tell me who it\u2019s for and I\u2019ll help you choose.');
+    else if (pageType === 'scents') later('page', delay, 'Hard to choose a scent? Tell me what you like and I\u2019ll help.');
+  }
+  function watchBrowsing() {
+    /* hovering a product card */
+    var hoverT = 0, hoverEl = null;
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType === 'touch') return;
+      var card = e.target && e.target.closest ? e.target.closest('.shop-card') : null;
+      if (card === hoverEl) return;
+      hoverEl = card; clearTimeout(hoverT);
+      if (!card) return;
+      hoverT = setTimeout(function () {
+        var nm = nameFrom(card.querySelector('h2 a, h2'));
+        if (!nm) return;
+        var line = pick(['{n}? Ask me what\u2019s in it, petal!', 'Ooh, {n}, good eye!', 'Curious about {n}? I can tell you all about it.']);
+        chatter('hover:' + nm, line.replace('{n}', function () { return nm; }), 4600);
+      }, 900);
+    }, true);
+    /* scrolling a long way down */
+    var scrollRaf = 0;
+    window.addEventListener('scroll', function () {
+      lastInput = Date.now();
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(function () {
+        scrollRaf = 0;
+        var doc = document.documentElement;
+        if (doc.scrollHeight < vh() * 2.2) return;
+        var pct = (window.pageYOffset + vh()) / doc.scrollHeight;
+        if ((pageType === 'collection' || pageType === 'search') && pct > .55) chatter('deep', 'Still looking, petal? Tell me what you need and I\u2019ll narrow it down.');
+        else if (pageType === 'home' && pct > .5) chatter('homemid', 'Not sure where to start? Try the skin quiz, or just ask me!');
+      });
+    }, { passive: true });
+    /* gone quiet for a while */
+    ['pointermove', 'keydown', 'touchstart', 'pointerdown'].forEach(function (n) { window.addEventListener(n, function () { lastInput = Date.now(); }, { passive: true }); });
+    setInterval(function () {
+      if (!document.hidden && Date.now() - lastInput > 45000 && Date.now() - pageStart > 45000) chatter('quiet', 'Still deciding? No rush, petal. I\u2019m here if you want a hand.');
+    }, 5000);
+    /* about to leave, or coming back */
+    document.addEventListener('mouseout', function (e) {
+      if (!e.relatedTarget && e.clientY <= 0 && Date.now() - pageStart > 15000) chatter('exit', 'Leaving already, petal? Ask me anything before you go!', 4500);
+    });
+    var hiddenAt = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 60000) { hiddenAt = 0; later('back', 600, 'Welcome back, petal! \uD83C\uDF3F', 4200); }
+    });
+  }
+
   /* ---------- boot: wait for the chat widget, hide its launcher, then appear ---------- */
   function start() {
     measure();
@@ -564,11 +717,8 @@
     } catch (e) {}
     setInterval(syncOpen, 500);
     setInterval(hideLauncher, 2500);
-    scheduleIdle(); scheduleHints();
-    if (!sess('sageMascotHi')) {
-      sess('sageMascotHi', '1');
-      setTimeout(function () { if (canIdle()) speak('Hi petal! Ask me anything \uD83C\uDF3F', 6000); }, 5200);
-    }
+    scheduleIdle(); scheduleHints(); scheduleNice(); watchShopping();
+    greet(); watchBrowsing();
   }
   var tries = 0;
   (function boot() {
