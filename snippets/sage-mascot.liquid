@@ -1,0 +1,580 @@
+{% comment %}
+  Sage mascot: a small, draggable, animated plant character that replaces the default
+  "Ask anything" chat button. Tapping Sage opens the Shopify Inbox chat (Sage the assistant).
+  Render once, just before the closing body tag in layout/theme.liquid (render tag, snippet name sage-mascot).
+  If the chat widget is not on the page the mascot stays hidden, so nothing breaks.
+{% endcomment %}
+<style>
+#sage-mascot{position:fixed;left:0;top:0;width:84px;height:98px;z-index:99990;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;opacity:0;visibility:hidden;will-change:transform;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;outline:none;border-radius:18px}
+#sage-mascot.sm-ready{visibility:visible;opacity:1;transition:opacity .45s ease}
+#sage-mascot.sm-tucked{opacity:0;pointer-events:none;transition:opacity .25s ease}
+#sage-mascot.sm-grabbing{cursor:grabbing}
+#sage-mascot:focus-visible{outline:2px dashed #b49366;outline-offset:3px}
+#sage-mascot .sm-body{position:absolute;inset:0;transform-origin:50% 14%}
+#sage-mascot .sm-inner{position:absolute;inset:0;transform-origin:50% 92%}
+#sage-mascot .sm-svg{width:100%;height:100%;overflow:visible;display:block;pointer-events:none}
+#sage-mascot .sm-fx{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#sage-mascot .sm-p{position:absolute;pointer-events:none;line-height:0;will-change:transform,opacity}
+#sage-mascot .sm-z{font:800 15px/1 'DM Sans',system-ui,sans-serif;color:#254738;opacity:.75}
+
+/* speech bubble */
+#sage-mascot .sm-bubble{position:absolute;top:2px;width:max-content;max-width:176px;padding:9px 13px;border-radius:15px;background:#f4eee2;color:#254738;border:1.5px solid #b49366;font-weight:600;font-size:13px;line-height:1.35;box-shadow:0 8px 20px rgba(22,48,42,.2);opacity:0;transform:scale(.85) translateY(4px);transform-origin:50% 100%;pointer-events:none;transition:opacity .25s ease,transform .25s cubic-bezier(.3,1.5,.5,1);z-index:2}
+#sage-mascot .sm-bubble.sm-show{opacity:1;transform:none}
+#sage-mascot .sm-bubble[data-side="left"]{right:calc(100% + 2px)}
+#sage-mascot .sm-bubble[data-side="right"]{left:calc(100% + 2px)}
+#sage-mascot .sm-bubble::after{content:"";position:absolute;top:16px;width:10px;height:10px;background:#f4eee2;border:0 solid #b49366;transform:rotate(45deg)}
+#sage-mascot .sm-bubble[data-side="left"]::after{right:-6.5px;border-width:1.5px 1.5px 0 0}
+#sage-mascot .sm-bubble[data-side="right"]::after{left:-6.5px;border-width:0 0 1.5px 1.5px}
+
+/* character animation (CSS, always on) */
+#sage-mascot .sm-bob{animation:sm-breathe 3.2s ease-in-out infinite;transform-origin:60px 136px}
+#sage-mascot .sm-lf{transform-origin:60px 47px;animation:sm-sway 3.6s ease-in-out infinite}
+#sage-mascot .sm-lf2{animation-delay:-1.3s;animation-duration:4.1s}
+#sage-mascot .sm-lf3{animation-delay:-2.5s;animation-duration:3.3s}
+#sage-mascot .sm-sprig{transform-origin:60px 47px}
+#sage-mascot .sm-arm{animation:sm-armsway 3.4s ease-in-out infinite}
+#sage-mascot .sm-armL{transform-origin:31px 68px}
+#sage-mascot .sm-armR{transform-origin:89px 68px;animation-delay:-1.7s}
+#sage-mascot .sm-e-open{animation:sm-blink 5.2s infinite;transform-origin:60px 66px}
+#sage-mascot .sm-pupil{transition:transform .12s ease-out}
+@keyframes sm-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.975)}}
+@keyframes sm-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4.5deg)}}
+@keyframes sm-armsway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes sm-blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@keyframes sm-wave{0%{transform:rotate(0)}18%{transform:rotate(-125deg)}34%{transform:rotate(-98deg)}50%{transform:rotate(-128deg)}66%{transform:rotate(-98deg)}82%{transform:rotate(-125deg)}100%{transform:rotate(0)}}
+@keyframes sm-flut{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes sm-flailL{from{transform:rotate(92deg)}to{transform:rotate(132deg)}}
+@keyframes sm-flailR{from{transform:rotate(-92deg)}to{transform:rotate(-132deg)}}
+@keyframes sm-fly{from{transform:rotate(-7deg) scale(1,1.06)}to{transform:rotate(7deg) scale(1,.96)}}
+#sage-mascot.sm-wave .sm-armR{animation:sm-wave 1.6s ease-in-out 1}
+#sage-mascot.sm-flutter .sm-lf{animation:sm-flut .16s ease-in-out 10 alternate}
+#sage-mascot.sm-carried .sm-armL{animation:sm-flailL .3s ease-in-out infinite alternate}
+#sage-mascot.sm-carried .sm-armR{animation:sm-flailR .3s ease-in-out infinite alternate}
+#sage-mascot.sm-carried .sm-sprig{animation:sm-fly .22s ease-in-out infinite alternate}
+#sage-mascot.sm-sleep .sm-bob{animation-duration:5.5s}
+#sage-mascot.sm-sleep .sm-lf,#sage-mascot.sm-sleep .sm-arm{animation-duration:8s}
+
+/* faces */
+#sage-mascot .sm-e-happy,#sage-mascot .sm-e-sleep,#sage-mascot .sm-e-dizzy,#sage-mascot .sm-m-open,#sage-mascot .sm-m-grin,#sage-mascot .sm-m-sleep{display:none}
+#sage-mascot [data-mood="happy"] .sm-e-open,#sage-mascot [data-mood="sleep"] .sm-e-open,#sage-mascot [data-mood="dizzy"] .sm-e-open{display:none}
+#sage-mascot [data-mood="happy"] .sm-e-happy,#sage-mascot [data-mood="sleep"] .sm-e-sleep,#sage-mascot [data-mood="dizzy"] .sm-e-dizzy{display:inline}
+#sage-mascot [data-mood="happy"] .sm-m-smile,#sage-mascot [data-mood="surprised"] .sm-m-smile,#sage-mascot [data-mood="sleep"] .sm-m-smile,#sage-mascot [data-mood="dizzy"] .sm-m-smile{display:none}
+#sage-mascot [data-mood="happy"] .sm-m-grin{display:inline}
+#sage-mascot [data-mood="surprised"] .sm-m-open,#sage-mascot [data-mood="dizzy"] .sm-m-open{display:inline}
+#sage-mascot [data-mood="sleep"] .sm-m-sleep{display:inline}
+#sage-mascot [data-mood="happy"] .sm-cheek{opacity:.95}
+
+@media (max-width:600px){
+  #sage-mascot{width:64px;height:75px}
+  #sage-mascot .sm-bubble{max-width:150px;font-size:12px;padding:8px 11px}
+}
+@media (prefers-reduced-motion:reduce){
+  #sage-mascot .sm-bob,#sage-mascot .sm-lf,#sage-mascot .sm-arm,#sage-mascot .sm-e-open{animation:none!important}
+}
+@media print{#sage-mascot{display:none!important}}
+</style>
+
+<div id="sage-mascot" role="button" tabindex="0" aria-label="Chat with Sage, our plant assistant">
+  <div class="sm-bubble" data-side="left" aria-hidden="true"><span class="sm-bubble-text">Hi petal! Ask me anything</span></div>
+  <div class="sm-body">
+    <div class="sm-inner">
+      <svg class="sm-svg" viewBox="0 0 120 140" data-mood="idle" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="smBody" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#d9ead0"/><stop offset=".55" stop-color="#a9c9a0"/><stop offset="1" stop-color="#86b17c"/></radialGradient>
+          <linearGradient id="smPot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e09a70"/><stop offset=".55" stop-color="#cf7b50"/><stop offset="1" stop-color="#b9643b"/></linearGradient>
+          <linearGradient id="smRim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eeb28c"/><stop offset="1" stop-color="#d98a5e"/></linearGradient>
+          <g id="smLeaf">
+            <path d="M0 0C-10 -8 -10 -25 0 -37C10 -25 10 -8 0 0Z"/>
+            <path d="M0 -2L0 -29M0 -12L-4.2 -17M0 -12L4.2 -17M0 -20L-3.2 -24M0 -20L3.2 -24" fill="none" stroke="#254738" stroke-opacity=".28" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+        </defs>
+        <ellipse cx="60" cy="136" rx="33" ry="4.6" fill="#16302a" opacity=".16"/>
+        <g class="sm-bob">
+          <g class="sm-sprig">
+            <g class="sm-lf sm-lf2"><use href="#smLeaf" transform="translate(59 49) rotate(-52) scale(.92)" fill="#7ea078"/></g>
+            <g class="sm-lf sm-lf3"><use href="#smLeaf" transform="translate(61 49) rotate(52) scale(.92)" fill="#98b98e"/></g>
+            <g class="sm-lf sm-lf1"><use href="#smLeaf" transform="translate(60 49) scale(1.08)" fill="#8bae83"/></g>
+          </g>
+          <ellipse cx="60" cy="72" rx="36" ry="31" fill="url(#smBody)"/>
+          <ellipse cx="46" cy="55" rx="11" ry="5.5" fill="#fff" opacity=".22" transform="rotate(-24 46 55)"/>
+          <g class="sm-arm sm-armL"><ellipse cx="22.5" cy="80" rx="6.4" ry="11" transform="rotate(30 22.5 80)" fill="#86a97e"/></g>
+          <g class="sm-arm sm-armR"><ellipse cx="97.5" cy="80" rx="6.4" ry="11" transform="rotate(-30 97.5 80)" fill="#86a97e"/></g>
+          <g class="sm-face">
+            <ellipse class="sm-cheek" cx="37.5" cy="75" rx="5.6" ry="3.5" fill="#f19b9c" opacity=".6"/>
+            <ellipse class="sm-cheek" cx="82.5" cy="75" rx="5.6" ry="3.5" fill="#f19b9c" opacity=".6"/>
+            <g class="sm-e-open">
+              <g class="sm-pupil"><ellipse cx="46" cy="66" rx="5.2" ry="6.3" fill="#1d3a30"/><circle cx="44.3" cy="63.6" r="2.1" fill="#fff"/><circle cx="47.6" cy="68.4" r="1" fill="#fff" opacity=".8"/></g>
+              <g class="sm-pupil"><ellipse cx="74" cy="66" rx="5.2" ry="6.3" fill="#1d3a30"/><circle cx="72.3" cy="63.6" r="2.1" fill="#fff"/><circle cx="75.6" cy="68.4" r="1" fill="#fff" opacity=".8"/></g>
+            </g>
+            <g class="sm-e-happy" fill="none" stroke="#1d3a30" stroke-width="2.8" stroke-linecap="round"><path d="M40.5 68Q46 59.5 51.5 68"/><path d="M68.5 68Q74 59.5 79.5 68"/></g>
+            <g class="sm-e-sleep" fill="none" stroke="#1d3a30" stroke-width="2.6" stroke-linecap="round"><path d="M40.5 65Q46 70.5 51.5 65"/><path d="M68.5 65Q74 70.5 79.5 65"/></g>
+            <g class="sm-e-dizzy" fill="none" stroke="#1d3a30" stroke-width="2.6" stroke-linecap="round"><path d="M41.5 61.5L50.5 70.5M50.5 61.5L41.5 70.5"/><path d="M69.5 61.5L78.5 70.5M78.5 61.5L69.5 70.5"/></g>
+            <path class="sm-m-smile" d="M54 76Q60 83 66 76" fill="none" stroke="#1d3a30" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse class="sm-m-open" cx="60" cy="79" rx="3.8" ry="4.6" fill="#7a2f2f"/>
+            <g class="sm-m-grin"><path d="M52 74.5Q60 91 68 74.5Z" fill="#7a2f2f" stroke="#7a2f2f" stroke-width="2" stroke-linejoin="round"/><ellipse cx="60" cy="82.6" rx="3.6" ry="2.1" fill="#ef8d92"/></g>
+            <path class="sm-m-sleep" d="M56.5 77Q60 79.5 63.5 77" fill="none" stroke="#1d3a30" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+          <g class="sm-pot">
+            <path d="M31 106H89L83.5 133Q60 138.5 36.5 133Z" fill="url(#smPot)"/>
+            <rect x="25" y="95" width="70" height="14" rx="7" fill="url(#smRim)"/>
+            <rect x="31" y="98" width="22" height="3" rx="1.5" fill="#fff" opacity=".35"/>
+            <path d="M40 114Q42 124 44 130" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="sm-fx"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.getElementById('sage-mascot');
+  if (!root || root.getAttribute('data-sm-init')) return;
+  root.setAttribute('data-sm-init', '1');
+
+  var body = root.querySelector('.sm-body');
+  var inner = root.querySelector('.sm-inner');
+  var svg = root.querySelector('.sm-svg');
+  var fx = root.querySelector('.sm-fx');
+  var bubble = root.querySelector('.sm-bubble');
+  var bubbleText = root.querySelector('.sm-bubble-text');
+  var pupils = root.querySelectorAll('.sm-pupil');
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var canAnimate = typeof inner.animate === 'function';
+
+  var W = 84, H = 98, EDGE = 6, GAP = 12;
+  var chat = null;
+  var S = { x: 0, y: 0, vx: 0, vy: 0, rot: 0, dragRot: 0, mode: 'rest', tx: null, homeX: null,
+            open: false, tucked: false, asleep: false, lastAct: Date.now(), dizzyOnLand: false, ready: false };
+  var moodTimer = 0, bubbleTimer = 0, running = false, last = 0;
+  var P = null, taps = [], reactIdx = -1, hints = 0;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function vw() { return document.documentElement.clientWidth || window.innerWidth; }
+  function vh() { return window.innerHeight; }
+  function minX() { return EDGE; }
+  function maxX() { return Math.max(EDGE, vw() - W - EDGE); }
+  function floorY() { return Math.max(0, vh() - H - GAP); }
+  function store(k, v) { try { if (v === undefined) return window.localStorage.getItem(k); window.localStorage.setItem(k, v); } catch (e) {} return null; }
+  function sess(k, v) { try { if (v === undefined) return window.sessionStorage.getItem(k); window.sessionStorage.setItem(k, v); } catch (e) {} return null; }
+  function measure() { W = root.offsetWidth || 84; H = root.offsetHeight || 98; }
+
+  /* ---------- placement + loop ---------- */
+  function place() {
+    root.style.transform = 'translate3d(' + S.x.toFixed(1) + 'px,' + S.y.toFixed(1) + 'px,0)';
+    body.style.transform = 'rotate(' + S.rot.toFixed(2) + 'deg)';
+    var side = (S.x + W / 2 < vw() / 2) ? 'right' : 'left';
+    if (bubble.getAttribute('data-side') !== side) bubble.setAttribute('data-side', side);
+  }
+  function kick() { if (!running) { running = true; last = 0; requestAnimationFrame(tick); } }
+  /* Shopify's chat is a custom element whose shadow root holds a second element (the runtime) with its own shadow root */
+  function shell() {
+    try {
+      var sr = chat && chat.shadowRoot;
+      if (!sr) return null;
+      var rt = sr.querySelector('shopify-agent-runtime');
+      return (rt && rt.shadowRoot) || null;
+    } catch (e) { return null; }
+  }
+  function panelRect() {
+    try {
+      var sr = shell();
+      var p = sr && sr.querySelector('section.panel');
+      if (!p) return null;
+      var r = p.getBoundingClientRect();
+      return r.width > 60 && r.height > 60 ? r : null;
+    } catch (e) { return null; }
+  }
+  function tick(t) {
+    var dt = last ? Math.min(2.5, (t - last) / 16.67) : 1; last = t;
+    var keep = false;
+    if (S.mode === 'fall') {
+      keep = true;
+      if (reduce) { S.y = floorY(); S.vx = 0; S.vy = 0; if (S.tx !== null) { S.x = S.tx; S.tx = null; } S.mode = 'rest'; settle(); }
+      else {
+        S.vy += 0.75 * dt; S.y += S.vy * dt; S.x += S.vx * dt;
+        if (S.tx !== null) { S.x += (S.tx - S.x) * 0.12 * dt; if (Math.abs(S.tx - S.x) < 1.5) S.tx = null; }
+        if (S.x < minX()) { S.x = minX(); S.vx = Math.abs(S.vx) * 0.6; bonk(); }
+        else if (S.x > maxX()) { S.x = maxX(); S.vx = -Math.abs(S.vx) * 0.6; bonk(); }
+        if (S.y < 0) { S.y = 0; S.vy = Math.abs(S.vy) * 0.5; }
+        var fl = floorY();
+        if (S.y >= fl) {
+          S.y = fl;
+          if (Math.abs(S.vy) > 4) { land(Math.abs(S.vy)); S.vy = -S.vy * 0.42; }
+          else S.vy = 0;
+          S.vx *= Math.pow(0.88, dt);
+          if (S.vy === 0 && Math.abs(S.vx) < 0.35 && S.tx === null) { S.vx = 0; S.mode = 'rest'; settle(); }
+        }
+        S.rot += (clamp(S.vx * 1.3, -24, 24) - S.rot) * 0.15 * dt;
+      }
+    } else if (S.mode === 'perch') {
+      keep = true;
+      var r = panelRect();
+      if (!r || vw() <= 600 || r.top < H + 6) { tuck(true); }
+      else {
+        var tx = clamp(r.right - W - 22, minX(), maxX());
+        var ty = r.top - H + 18;
+        S.x += (tx - S.x) * 0.14 * dt; S.y += (ty - S.y) * 0.14 * dt;
+        S.rot += (0 - S.rot) * 0.2 * dt;
+      }
+    } else if (S.mode === 'drag') {
+      keep = true;
+      S.dragRot *= Math.pow(0.93, dt);
+      S.rot += (S.dragRot - S.rot) * 0.22 * dt;
+    } else {
+      S.rot += (0 - S.rot) * 0.2 * dt;
+      if (Math.abs(S.rot) > 0.05) keep = true; else S.rot = 0;
+    }
+    place();
+    if (keep) requestAnimationFrame(tick); else running = false;
+  }
+  function settle() {
+    if (S.open) return;
+    S.homeX = S.x;
+    var span = maxX() - minX();
+    if (span > 0) store('sageMascotX', String(((S.x - minX()) / span).toFixed(3)));
+  }
+
+  /* ---------- mood, bubble, particles ---------- */
+  function baseMood() { return S.asleep ? 'sleep' : 'idle'; }
+  function setMood(m, ms) {
+    clearTimeout(moodTimer);
+    svg.setAttribute('data-mood', m);
+    if (ms) moodTimer = setTimeout(function () { setMood(S.mode === 'drag' ? 'surprised' : baseMood()); }, ms);
+  }
+  function speak(text, ms) {
+    bubbleText.textContent = text;
+    bubble.classList.add('sm-show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(hideBubble, ms || 4500);
+  }
+  function hideBubble() { clearTimeout(bubbleTimer); bubble.classList.remove('sm-show'); }
+
+  var SVGS = {
+    heart: '<svg viewBox="0 0 24 24" width="15" height="15"><path fill="#ec7a8c" d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" width="14" height="14"><path fill="#e6bd6a" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>',
+    leaf: '<svg viewBox="0 0 24 24" width="14" height="14"><path fill="#8bae83" d="M12 2C5 8 5 17 12 22c7-5 7-14 0-20z"/></svg>',
+    star: '<svg viewBox="0 0 24 24" width="13" height="13"><path fill="#f3c94f" d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z"/></svg>',
+    dust: '<svg viewBox="0 0 12 12" width="9" height="9"><circle cx="6" cy="6" r="5" fill="#eadfca"/></svg>',
+    z: '<span class="sm-z">z</span>'
+  };
+  function spawn(kind, n, o) {
+    if (!canAnimate) return;
+    o = o || {};
+    for (var i = 0; i < n; i++) {
+      var el = document.createElement('div');
+      el.className = 'sm-p';
+      el.innerHTML = SVGS[kind];
+      var x0 = (o.x != null ? o.x : W * 0.5) + rand(-(o.spread || 14), (o.spread || 14));
+      var y0 = o.y != null ? o.y : H * 0.3;
+      el.style.left = x0 + 'px'; el.style.top = y0 + 'px';
+      fx.appendChild(el);
+      var dx = o.dx != null ? o.dx + rand(-8, 8) : rand(-34, 34);
+      var dy = o.dy != null ? o.dy + rand(-6, 6) : rand(-58, -30);
+      var rot = rand(-50, 50);
+      var dur = (o.dur || 1000) + rand(0, 300);
+      var a = el.animate([
+        { transform: 'translate(0,0) scale(.3) rotate(0deg)', opacity: 0 },
+        { transform: 'translate(' + dx * .35 + 'px,' + dy * .5 + 'px) scale(1) rotate(' + rot * .4 + 'deg)', opacity: 1, offset: .25 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + (o.end || .9) + ') rotate(' + rot + 'deg)', opacity: 0 }
+      ], { duration: dur, delay: i * 70, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+      a.onfinish = (function (e) { return function () { if (e.parentNode) e.parentNode.removeChild(e); }; })(el);
+    }
+  }
+  function orbit(ms) {
+    if (!canAnimate) return;
+    for (var i = 0; i < 3; i++) {
+      var el = document.createElement('div');
+      el.className = 'sm-p';
+      el.innerHTML = SVGS.star;
+      el.style.left = (W * 0.5 - 6) + 'px'; el.style.top = (H * 0.1) + 'px';
+      fx.appendChild(el);
+      var frames = [];
+      for (var k = 0; k <= 12; k++) {
+        var ang = (k / 12) * Math.PI * 2 + i * (Math.PI * 2 / 3);
+        frames.push({ transform: 'translate(' + (Math.cos(ang) * 26).toFixed(1) + 'px,' + (Math.sin(ang) * 8).toFixed(1) + 'px)', opacity: 1 });
+      }
+      var a = el.animate(frames, { duration: 900, iterations: Math.max(1, Math.round(ms / 900)), easing: 'linear' });
+      a.onfinish = (function (e) { return function () { if (e.parentNode) e.parentNode.removeChild(e); }; })(el);
+    }
+  }
+  function play(frames, opts) {
+    if (!canAnimate || reduce) return null;
+    inner.getAnimations().forEach(function (a) { a.cancel(); });
+    return inner.animate(frames, opts);
+  }
+
+  /* ---------- reactions ---------- */
+  function T(y, sx, sy, r) { return 'translateY(' + y + 'px) scale(' + sx + ',' + sy + ') rotate(' + (r || 0) + 'deg)'; }
+  var REACTIONS = [
+    function hop() { // happy hop + hearts
+      setMood('happy', 1100);
+      play([{ transform: T(0, 1, 1) }, { transform: T(3, 1.12, .88), offset: .16 }, { transform: T(-30, .94, 1.08), offset: .5 }, { transform: T(0, 1.1, .9), offset: .8 }, { transform: T(0, 1, 1) }], { duration: 680, easing: 'ease-out' });
+      spawn('heart', 4, { y: H * 0.2 });
+    },
+    function spin() { // twirl
+      setMood('happy', 1200);
+      play([{ transform: T(0, 1, 1, 0) }, { transform: T(-26, 1, 1, 180), offset: .5 }, { transform: T(0, 1.08, .92, 360), offset: .9 }, { transform: T(0, 1, 1, 360) }], { duration: 800, easing: 'ease-in-out' });
+      spawn('spark', 5, { y: H * 0.35, spread: 26, dx: 0, dy: -34 });
+    },
+    function giggle() { // wiggle + hehe
+      setMood('happy', 1300);
+      play([{ transform: T(0, 1, 1, 0) }, { transform: T(0, 1.04, .96, -11), offset: .15 }, { transform: T(0, 1.04, .96, 11), offset: .35 }, { transform: T(0, 1.03, .97, -8), offset: .55 }, { transform: T(0, 1.02, .98, 8), offset: .75 }, { transform: T(0, 1, 1, 0) }], { duration: 760, easing: 'ease-in-out' });
+      spawn('heart', 2, { y: H * 0.2 }); spawn('spark', 2, { y: H * 0.25, spread: 24 });
+      speak(pick(['Hehe!', 'Tee-hee!', 'That tickles!']), 1500);
+    },
+    function wave() { // wave hello
+      setMood('happy', 1700);
+      root.classList.add('sm-wave');
+      setTimeout(function () { root.classList.remove('sm-wave'); }, 1700);
+      play([{ transform: T(0, 1, 1) }, { transform: T(-8, .98, 1.03), offset: .3 }, { transform: T(0, 1, 1) }], { duration: 500, easing: 'ease-out' });
+      speak(pick(['Hi petal!', 'Hello, lovely!', 'Hiya, petal!']), 1900);
+    },
+    function pop() { // puff up + leaf confetti
+      setMood('happy', 1100);
+      play([{ transform: T(0, 1, 1) }, { transform: T(0, 1.3, 1.3), offset: .35 }, { transform: T(0, .92, .94), offset: .6 }, { transform: T(0, 1.05, 1.05), offset: .8 }, { transform: T(0, 1, 1) }], { duration: 640, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+      spawn('leaf', 7, { y: H * 0.3, spread: 20, dy: -44, dx: 0 });
+    },
+    function boogie() { // little dance
+      setMood('happy', 1500);
+      play([{ transform: T(0, 1, 1, 0) }, { transform: T(-10, .97, 1.04, -9), offset: .12 }, { transform: T(0, 1.05, .95, 0), offset: .25 }, { transform: T(-10, .97, 1.04, 9), offset: .37 }, { transform: T(0, 1.05, .95, 0), offset: .5 }, { transform: T(-10, .97, 1.04, -9), offset: .62 }, { transform: T(0, 1.05, .95, 0), offset: .75 }, { transform: T(-10, .97, 1.04, 9), offset: .87 }, { transform: T(0, 1, 1, 0) }], { duration: 1100, easing: 'ease-in-out' });
+      spawn('star', 3, { y: H * 0.15, spread: 28 }); spawn('heart', 2, { y: H * 0.2, spread: 28 });
+      root.classList.add('sm-flutter'); setTimeout(function () { root.classList.remove('sm-flutter'); }, 1700);
+    }
+  ];
+  function react() {
+    var next; do { next = Math.floor(Math.random() * REACTIONS.length); } while (next === reactIdx && REACTIONS.length > 1);
+    reactIdx = next;
+    REACTIONS[next]();
+  }
+  function dizzy(ms) {
+    setMood('dizzy', ms);
+    play([{ transform: T(0, 1, 1, 0) }, { transform: T(0, 1, 1, -9), offset: .15 }, { transform: T(0, 1, 1, 9), offset: .4 }, { transform: T(0, 1, 1, -7), offset: .65 }, { transform: T(0, 1, 1, 5), offset: .85 }, { transform: T(0, 1, 1, 0) }], { duration: Math.min(ms, 1500), easing: 'ease-in-out' });
+    orbit(ms);
+    speak(pick(['Whoa, I\u2019m dizzy!', 'Spinning leaves!', 'Wooo\u2026']), Math.min(ms, 1800));
+  }
+  function land(v) {
+    var s = clamp(v / 48, 0.1, 0.32);
+    play([{ transform: T(0, 1, 1) }, { transform: T(0, 1 + s, 1 - s), offset: .3 }, { transform: T(0, 1 - s * .35, 1 + s * .5), offset: .6 }, { transform: T(0, 1, 1) }], { duration: 440, easing: 'ease-out' });
+    spawn('dust', 3, { x: W * 0.5, y: H * 0.88, spread: 22, dy: -8, dx: 0, dur: 500, end: 1.4 });
+    if (v > 7) { spawn('dust', 2, { x: W * 0.22, y: H * 0.9, dy: -6, dx: -22, dur: 500, end: 1.4 }); spawn('dust', 2, { x: W * 0.78, y: H * 0.9, dy: -6, dx: 22, dur: 500, end: 1.4 }); }
+    if (S.dizzyOnLand && v > 14) { S.dizzyOnLand = false; dizzy(1900); }
+    else if (v > 10 && !S.dizzyOnLand && svg.getAttribute('data-mood') !== 'dizzy') { setMood('happy', 900); if (Math.random() < .5) spawn('spark', 3, { y: H * 0.3, spread: 24 }); }
+  }
+  function bonk() { if (canAnimate && !reduce) spawn('spark', 2, { y: H * 0.35, spread: 8, dx: 0, dy: -20 }); }
+
+  /* ---------- sleep / wake / idle ---------- */
+  function wake() {
+    S.lastAct = Date.now();
+    if (S.asleep) {
+      S.asleep = false; root.classList.remove('sm-sleep');
+      setMood('surprised', 500);
+      play([{ transform: T(0, 1, 1) }, { transform: T(-12, .96, 1.05), offset: .4 }, { transform: T(0, 1, 1) }], { duration: 380, easing: 'ease-out' });
+    }
+  }
+  function canIdle() { return S.ready && !S.asleep && S.mode === 'rest' && !S.open && !P && !document.hidden && !S.tucked; }
+  function idleAction() {
+    if (!canIdle() || reduce) return;
+    var a = pick(['wave', 'hop', 'flutter', 'spark']);
+    if (a === 'wave') { root.classList.add('sm-wave'); setMood('happy', 1500); setTimeout(function () { root.classList.remove('sm-wave'); }, 1700); }
+    else if (a === 'hop') { play([{ transform: T(0, 1, 1) }, { transform: T(-14, .97, 1.04), offset: .45 }, { transform: T(0, 1.05, .95), offset: .8 }, { transform: T(0, 1, 1) }], { duration: 520, easing: 'ease-out' }); }
+    else if (a === 'flutter') { root.classList.add('sm-flutter'); setTimeout(function () { root.classList.remove('sm-flutter'); }, 1700); }
+    else { spawn('spark', 3, { y: H * 0.28, spread: 26 }); setMood('happy', 900); }
+  }
+  function scheduleIdle() { setTimeout(function () { idleAction(); scheduleIdle(); }, rand(8000, 15000)); }
+  var HINTS = ['Dry skin? Ask me anything!', 'Psst\u2026 drag me around, I don\u2019t mind!', 'Which candle smells like a spa? Ask me!', 'Need a gift idea, petal?', 'I know every plant, oil and butter \uD83C\uDF3F', 'Not sure where to start? Ask Sage!'];
+  function scheduleHints() {
+    setTimeout(function () {
+      if (canIdle() && hints < 3) { hints++; speak(pick(HINTS), 5200); }
+      if (hints < 3) scheduleHints();
+    }, rand(55000, 95000));
+  }
+  setInterval(function () {
+    if (S.ready && !S.asleep && !S.open && S.mode === 'rest' && !P && !S.tucked && Date.now() - S.lastAct > 60000) {
+      S.asleep = true; root.classList.add('sm-sleep'); setMood('sleep'); hideBubble();
+    }
+  }, 4000);
+  setInterval(function () { if (S.asleep && !document.hidden) spawn('z', 1, { x: W * 0.62, y: H * 0.18, dx: 12, dy: -34, spread: 4, dur: 1800 }); }, 2400);
+
+  /* ---------- chat widget bridge ---------- */
+  function isOpen() {
+    try {
+      if (!chat) return false;
+      if (typeof chat.open === 'boolean') return chat.open;
+      return chat.hasAttribute('open');
+    } catch (e) { return false; }
+  }
+  function openChat() {
+    try { if (chat && typeof chat.show === 'function') chat.show(); else if (chat) chat.open = true; } catch (e) {}
+    setTimeout(syncOpen, 60);
+  }
+  function closeChat() {
+    try { if (chat && typeof chat.close === 'function') chat.close(); else if (chat) chat.open = false; } catch (e) {}
+    setTimeout(syncOpen, 60);
+  }
+  function tuck(on) {
+    S.tucked = on;
+    root.classList.toggle('sm-tucked', on);
+  }
+  function syncOpen() {
+    var o = isOpen();
+    if (o === S.open) return;
+    S.open = o;
+    hideBubble();
+    if (o) {
+      if (S.mode === 'rest' || S.mode === 'fall') S.homeX = S.mode === 'rest' ? S.x : (S.homeX == null ? S.x : S.homeX);
+      var r = panelRect();
+      if (vw() <= 600 || !r || r.top < H + 6) { tuck(true); S.mode = 'rest'; }
+      else { S.mode = 'perch'; S.tx = null; setMood('happy', 1000); kick(); }
+    } else {
+      tuck(false);
+      var hx = S.homeX == null ? maxX() - 8 : clamp(S.homeX, minX(), maxX());
+      if (vw() <= 600) { S.x = hx; S.y = floorY(); S.mode = 'rest'; place(); }
+      else { S.tx = hx; S.vx = 0; S.vy = -7; S.mode = 'fall'; kick(); }
+      setMood('happy', 900); spawn('heart', 2, { y: H * 0.2 });
+    }
+  }
+  function hideLauncher() {
+    try {
+      var sr = shell();
+      if (!sr) return false;
+      if (!sr.getElementById('sage-hide-launcher')) {
+        var st = document.createElement('style');
+        st.id = 'sage-hide-launcher';
+        st.textContent = '.activator,.activator-nudge,.activator-announcement{display:none!important}';
+        sr.appendChild(st);
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- pointer: tap, drag, throw ---------- */
+  function startDrag() {
+    S.mode = 'drag'; S.tx = null; S.dragRot = 0;
+    root.classList.add('sm-grabbing', 'sm-carried');
+    if (canAnimate) inner.getAnimations().forEach(function (a) { a.cancel(); });
+    S.asleep = false; root.classList.remove('sm-sleep');
+    setMood('surprised');
+    var first = !S.dragged; S.dragged = true;
+    speak(first ? 'Wheee! Where are we going?' : pick(['Wheee!', 'Ooh, going up!', 'Weeee \uD83C\uDF3F', 'Careful with the leaves!']), 1600);
+    kick();
+  }
+  function endDrag(e) {
+    root.classList.remove('sm-grabbing', 'sm-carried');
+    var now = performance.now();
+    var vx = P.vx, vy = P.vy;
+    if (now - P.lt > 90) { vx = 0; vy = 0; }
+    S.vx = clamp(vx, -36, 36); S.vy = clamp(vy, -36, 36);
+    S.dizzyOnLand = Math.hypot(S.vx, S.vy) > 24;
+    S.mode = 'fall'; S.tx = null;
+    setMood('surprised', 700);
+    kick();
+  }
+  root.addEventListener('pointerdown', function (ev) {
+    if (ev.button > 0 || P) return;
+    P = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, ox: ev.clientX - S.x, oy: ev.clientY - S.y, moved: false, lx: ev.clientX, ly: ev.clientY, lt: performance.now(), vx: 0, vy: 0 };
+    try { root.setPointerCapture(ev.pointerId); } catch (e) {}
+    wake();
+  });
+  root.addEventListener('pointermove', function (ev) {
+    if (!P || ev.pointerId !== P.id) return;
+    if (!P.moved && Math.hypot(ev.clientX - P.sx, ev.clientY - P.sy) > 6) { P.moved = true; startDrag(); }
+    if (!P.moved) return;
+    var now = performance.now(), dt = Math.max(8, now - P.lt);
+    P.vx = P.vx * 0.55 + ((ev.clientX - P.lx) / dt * 16.67) * 0.45;
+    P.vy = P.vy * 0.55 + ((ev.clientY - P.ly) / dt * 16.67) * 0.45;
+    P.lx = ev.clientX; P.ly = ev.clientY; P.lt = now;
+    S.x = clamp(ev.clientX - P.ox, 0, Math.max(0, vw() - W));
+    S.y = clamp(ev.clientY - P.oy, 0, Math.max(0, vh() - H));
+    S.dragRot = clamp(-P.vx * 1.8, -32, 32);
+    place(); kick();
+  });
+  function release(ev, cancelled) {
+    if (!P || ev.pointerId !== P.id) return;
+    try { root.releasePointerCapture(ev.pointerId); } catch (e) {}
+    var q = P; P = null;
+    if (q.moved) { P = q; endDrag(ev); P = null; }
+    else if (!cancelled) tap();
+  }
+  root.addEventListener('pointerup', function (ev) { release(ev, false); });
+  root.addEventListener('pointercancel', function (ev) { release(ev, true); });
+  root.addEventListener('lostpointercapture', function () { if (P && !P.moved) P = null; });
+  root.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  root.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wake(); react(); if (S.open) closeChat(); else openChat(); }
+  });
+  function tap() {
+    wake(); hideBubble();
+    var now = Date.now();
+    taps.push(now); taps = taps.filter(function (t) { return now - t < 2200; });
+    if (taps.length >= 6) { taps = []; dizzy(1900); if (!S.open) openChat(); return; }
+    react();
+    if (!S.open) openChat();
+  }
+
+  /* eyes follow the mouse; wake when it comes near */
+  var eyeRaf = 0, mx = 0, my = 0;
+  window.addEventListener('pointermove', function (ev) {
+    if (ev.pointerType === 'touch') return;
+    mx = ev.clientX; my = ev.clientY;
+    if (!eyeRaf) eyeRaf = requestAnimationFrame(function () {
+      eyeRaf = 0;
+      if (!S.ready || S.tucked) return;
+      var cx = S.x + W / 2, cy = S.y + H * 0.55;
+      var dx = mx - cx, dy = my - cy, d = Math.hypot(dx, dy) || 1;
+      if (d < 150 && !P) wake();
+      var k = Math.min(1, d / 220);
+      var px = (dx / d) * 2.8 * k, py = (dy / d) * 2.2 * k;
+      for (var i = 0; i < pupils.length; i++) pupils[i].style.transform = 'translate(' + px.toFixed(2) + 'px,' + py.toFixed(2) + 'px)';
+    });
+  }, { passive: true });
+  root.addEventListener('pointerenter', function (ev) {
+    if (ev.pointerType === 'touch' || P) return;
+    wake();
+    if (canIdle() && !reduce) { root.classList.add('sm-wave'); setMood('happy', 1500); setTimeout(function () { root.classList.remove('sm-wave'); }, 1700); }
+  });
+
+  window.addEventListener('resize', function () {
+    measure();
+    S.x = clamp(S.x, minX(), maxX());
+    if (S.mode === 'rest' && !S.tucked) S.y = floorY();
+    else S.y = clamp(S.y, 0, floorY());
+    place(); kick();
+  });
+
+  /* ---------- boot: wait for the chat widget, hide its launcher, then appear ---------- */
+  function start() {
+    measure();
+    var f = parseFloat(store('sageMascotX'));
+    var x = (!isNaN(f) && f >= 0 && f <= 1) ? minX() + f * (maxX() - minX()) : maxX() - 6;
+    S.x = x; S.homeX = x;
+    root.classList.add('sm-ready');
+    if (reduce) { S.y = floorY(); S.mode = 'rest'; }
+    else { S.y = -H - 20; S.vy = 0; S.vx = 0; S.mode = 'fall'; }
+    place(); kick();
+    S.ready = true;
+    S.open = isOpen();
+    if (S.open) { S.open = false; syncOpen(); }
+    try {
+      new MutationObserver(syncOpen).observe(chat, { attributes: true, attributeFilter: ['open', 'view', 'class'] });
+    } catch (e) {}
+    setInterval(syncOpen, 500);
+    setInterval(hideLauncher, 2500);
+    scheduleIdle(); scheduleHints();
+    if (!sess('sageMascotHi')) {
+      sess('sageMascotHi', '1');
+      setTimeout(function () { if (canIdle()) speak('Hi petal! Ask me anything \uD83C\uDF3F', 6000); }, 5200);
+    }
+  }
+  var tries = 0;
+  (function boot() {
+    chat = document.querySelector('shopify-chat');
+    if (chat && hideLauncher()) { start(); return; }
+    if (++tries < 80) setTimeout(boot, 250);
+  })();
+})();
+</script>
