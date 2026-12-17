@@ -516,10 +516,22 @@
     wake(); hideBubble();
     var now = Date.now();
     taps.push(now); taps = taps.filter(function (t) { return now - t < 2200; });
-    if (taps.length >= 6) { taps = []; dizzy(1900); if (!S.open) openChat(); return; }
+    if (taps.length >= 6) { taps = []; dizzy(1900); pending = 'open'; settleTap(); return; }
     react();
-    if (S.open) closeChat(); else openChat();
+    pending = 'toggle'; settleTap();
   }
+  /* Shopify's widget closes itself on any click outside its panel, and that click event arrives just after pointerup.
+     So the chat is opened from the click event itself (and the click is kept from reaching the page); a timer covers a missing click. */
+  var pending = null, pendTimer = 0;
+  function settleTap() { clearTimeout(pendTimer); pendTimer = setTimeout(doPending, 400); }
+  function doPending() {
+    clearTimeout(pendTimer);
+    var m = pending; pending = null;
+    if (!m) return;
+    if (m === 'open') { if (!S.open) openChat(); }
+    else if (S.open) closeChat(); else openChat();
+  }
+  root.addEventListener('click', function (e) { e.stopPropagation(); doPending(); });
 
   /* eyes follow the mouse; wake when it comes near */
   var eyeRaf = 0, mx = 0, my = 0;
@@ -734,6 +746,7 @@
     chat = document.querySelector('shopify-chat');
     if (chat && hideLauncher()) { start(); return; }
     if (++tries < 80) setTimeout(boot, 250);
+    else { var eh = document.getElementById('sage-early-hide'); if (eh) eh.parentNode.removeChild(eh); }
   })();
 })();
 </script>
