@@ -158,7 +158,9 @@
   function vh() { return window.innerHeight; }
   function minX() { return EDGE; }
   function maxX() { return Math.max(EDGE, vw() - W - EDGE); }
-  function floorY() { return Math.max(0, vh() - H - GAP); }
+  /* Shopify's preview bar (shown to signed-in staff) covers the bottom of the page, so Sage rests above it */
+  function barH() { try { var w = document.getElementById('PBarNextFrameWrapper'); return w && w.offsetHeight > 0 ? w.offsetHeight : 0; } catch (e) { return 0; } }
+  function floorY() { return Math.max(0, vh() - H - GAP - barH()); }
   function store(k, v) { try { if (v === undefined) return window.localStorage.getItem(k); window.localStorage.setItem(k, v); } catch (e) {} return null; }
   function sess(k, v) { try { if (v === undefined) return window.sessionStorage.getItem(k); window.sessionStorage.setItem(k, v); } catch (e) {} return null; }
   function measure() { W = root.offsetWidth || 84; H = root.offsetHeight || 98; }
@@ -700,6 +702,13 @@
   }
 
   /* ---------- boot: wait for the chat widget, hide its launcher, then appear ---------- */
+  var lastBar = 0;
+  setInterval(function () {
+    var b = barH();
+    if (b === lastBar) return;
+    lastBar = b;
+    if (S.ready && S.mode === 'rest' && !S.tucked) { S.y = floorY(); place(); }
+  }, 1200);
   function start() {
     measure();
     var f = parseFloat(store('sageMascotX'));
